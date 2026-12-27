@@ -1,0 +1,1111 @@
+/* =========================================================================
+   VARIABLES DE LA MISIÓN — Estilos Tácticos GIS (ME 1-132 / ME 30-32)
+   ========================================================================= */
+
+* { box-sizing: border-box; }
+    html, body {
+      height: 100%; width: 100%; margin: 0; padding: 0; overflow: hidden;
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #05080f; color: #e2e8f0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-mono-tac { font-family: 'JetBrains Mono', monospace; }
+
+    /* Fondo reticular sutil para portada */
+    .bg-tactical-grid {
+      background-color: #05080f;
+      background-image:
+        radial-gradient(circle at 18% 18%, rgba(16, 185, 129, 0.12) 0%, transparent 42%),
+        radial-gradient(circle at 82% 82%, rgba(14, 165, 233, 0.12) 0%, transparent 42%),
+        linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    }
+
+    #appShell { height: 100vh; width: 100vw; display: flex; flex-direction: column; overflow: hidden; background: #05080f; }
+
+    #topBar {
+      height: 54px; min-height: 54px; flex-shrink: 0; z-index: 1500;
+      background: rgba(9, 14, 26, 0.94); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 14px; gap: 10px;
+    }
+
+    .tab-view {
+      flex: 1; height: calc(100vh - 54px); width: 100%;
+      display: flex; flex-direction: row; position: relative; overflow: hidden;
+    }
+    .tab-view.hidden { display: none !important; }
+
+    .tab-view-scroll {
+      flex: 1; height: calc(100vh - 54px); width: 100%;
+      overflow-y: auto; overflow-x: hidden; padding: 20px; background: #05080f;
+    }
+    .tab-view-scroll.hidden { display: none !important; }
+
+    .sidebar {
+      width: 348px; min-width: 330px; height: calc(100vh - 54px);
+      overflow-y: auto; flex-shrink: 0; z-index: 1100;
+      background: #090e1a; border-right: 1px solid rgba(148, 163, 184, 0.12);
+      display: flex; flex-direction: column;
+    }
+
+    .map-stage {
+      flex: 1; position: relative; height: calc(100vh - 54px);
+      min-height: 450px; min-width: 0; z-index: 1; background: #070b14;
+    }
+
+    .ccmm-map-stage {
+      position: relative; width: 100%; height: 470px; min-height: 450px;
+      border-radius: 14px; overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.16); background: #070b14; z-index: 1;
+    }
+
+    #terrainMap, #ccmmMap, #cmocMap {
+      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;
+    }
+
+    @media (max-width: 767px) {
+      .sidebar {
+        position: fixed; top: 54px; bottom: 0; left: 0;
+        width: 88vw; max-width: 350px; min-width: 0; height: calc(100vh - 54px);
+        transform: translateX(-100%); transition: transform 0.25s cubic-bezier(.4,0,.2,1);
+        z-index: 1300; box-shadow: 12px 0 40px rgba(0, 0, 0, 0.75);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .map-stage { width: 100%; height: calc(100vh - 54px); }
+    }
+
+    /* Scrollbars refinados */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.38); }
+
+    /* Herramienta activa */
+    .tool-active {
+      box-shadow: 0 0 0 1.5px #fbbf24, 0 0 18px rgba(251, 191, 36, 0.28) !important;
+      border-color: #fbbf24 !important;
+      background-color: rgba(245, 158, 11, 0.18) !important;
+      color: #fde68a !important;
+    }
+    .cursor-crosshair, .cursor-crosshair * { cursor: crosshair !important; }
+
+    /* Marcadores tácticos */
+    .pc-marker {
+      display: flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; border-radius: 9999px;
+      background: #fef08a; border: 2.5px solid #b91c1c; color: #7f1d1d;
+      font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65); cursor: grab;
+    }
+    .ao-vertex-icon {
+      display: flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; border-radius: 9999px;
+      background: #090e1a; border: 2px solid #f59e0b; color: #fef3c7;
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.75);
+    }
+    .peak-icon {
+      display: flex; align-items: center; justify-content: center;
+      padding: 2px 7px; border-radius: 6px;
+      background: rgba(9, 14, 26, 0.92); border: 1px solid #38bdf8; color: #e0f2fe;
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700;
+      white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,0.75);
+    }
+    .glofas-pin {
+      display: flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 9999px;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      border: 1.5px solid #7dd3fc; color: #ffffff;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
+      white-space: nowrap; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.7); cursor: grab;
+    }
+
+    /* Controles Leaflet en tema oscuro empresarial */
+    .leaflet-container { background: #070b14; font-family: 'Inter', sans-serif; }
+    .leaflet-bar { border: 1px solid rgba(148, 163, 184, 0.2) !important; box-shadow: 0 6px 18px rgba(0,0,0,0.45) !important; border-radius: 8px !important; overflow: hidden; }
+    .leaflet-bar a {
+      background: rgba(9, 14, 26, 0.92) !important; color: #cbd5e1 !important;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+    }
+    .leaflet-bar a:hover { background: #18243d !important; color: #fff !important; }
+    .leaflet-control-layers {
+      background: rgba(9, 14, 26, 0.94) !important; color: #e2e8f0 !important;
+      border: 1px solid rgba(148, 163, 184, 0.2) !important; border-radius: 10px !important;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.5) !important; backdrop-filter: blur(10px);
+    }
+    .leaflet-control-layers-toggle { filter: invert(0.88); }
+    .leaflet-control-scale {
+      margin-bottom: 10px !important;
+      margin-left: 10px !important;
+    }
+    .leaflet-control-scale-line {
+      background: #090e1a !important;
+      color: #f8fafc !important;
+      border: 2px solid #38bdf8 !important;
+      border-top: none !important;
+      border-radius: 0 0 6px 6px !important;
+      padding: 3px 8px 2px 8px !important;
+      font-family: 'JetBrains Mono', monospace !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.03em !important;
+      text-shadow: none !important;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.65) !important;
+      line-height: 1.2 !important;
+      -webkit-font-smoothing: antialiased !important;
+    }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+      background: rgba(9, 14, 26, 0.96) !important; color: #e2e8f0 !important;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+
+/* Hexágonos doctrinales de Hidrografía (ME 1-132 Fig. 4.5) */
+.hydro-hex-wrap {
+  display: inline-flex; align-items: center; gap: 2px;
+  filter: drop-shadow(0 2px 5px rgba(0,0,0,0.75));
+  cursor: pointer;
+}
+.hydro-hex {
+  background: #090e1a; color: #e0f2fe; border: 1.5px solid #38bdf8;
+  padding: 2px 6px; font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px; font-weight: 700; white-space: nowrap;
+  clip-path: polygon(12% 0%, 88% 0%, 100% 50%, 88% 100%, 12% 100%, 0% 50%);
+}
+.hydro-hex.imped { border-color: #ef4444; color: #fecaca; }
+.hydro-hex.restr { border-color: #f59e0b; color: #fde68a; }
+
+/* Marcador de Obras de Arte */
+.obra-pin {
+  display: flex; align-items: center; justify-content: center;
+  padding: 2px 6px; border-radius: 5px;
+  background: rgba(9, 14, 26, 0.94); border: 1.5px solid #a855f7;
+  color: #f3e8ff; font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px; font-weight: 700; white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.7); cursor: pointer;
+}
+
+/* Modo Exposición (Pantalla Completa Limpia) */
+body.presentation-mode #topBar { display: none !important; }
+body.presentation-mode .sidebar { display: none !important; }
+body.presentation-mode .tab-view,
+body.presentation-mode .map-stage,
+body.presentation-mode .tab-view-scroll {
+  height: 100vh !important;
+  width: 100vw !important;
+}
+body.presentation-mode #btnFloatSidebarTerrain,
+body.presentation-mode #btnFloatSidebarCMOC { display: none !important; }
+
+/* =========================================================================
+   V15: SIDEBAR CONTRAÍBLE, DOCK DE PERFIL DEM Y MODO CLARO ARMONIOSO
+   ========================================================================= */
+.sidebar {
+  transition: width 0.22s ease, min-width 0.22s ease, transform 0.25s cubic-bezier(.4,0,.2,1);
+}
+@media (min-width: 768px) {
+  .sidebar.collapsed {
+    width: 0 !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    border-right: none !important;
+    padding: 0 !important;
+  }
+}
+
+.expand-tab-btn {
+  position: absolute;
+  top: 12px;
+  left: 54px;
+  z-index: 1150;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(9, 14, 26, 0.94);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #e0f2fe;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.expand-tab-btn:hover { background: #18243d; color: #fff; }
+
+/* Dock flotante inferior para Perfil de Elevación DEM */
+#profileDock {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(760px, calc(100vw - 28px));
+  z-index: 3800;
+  background: rgba(9, 14, 26, 0.96);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 14px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.72);
+  padding: 10px 14px;
+}
+
+/* =========================================================================
+   MODO CLARO (FONDO BLANCO SUAVE + COLORES ARMONIOSOS)
+   ========================================================================= */
+body.light-mode,
+body.light-mode #appShell,
+body.light-mode .tab-view-scroll {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+body.light-mode .bg-tactical-grid {
+  background-color: #f8fafc !important;
+  background-image:
+    radial-gradient(circle at 18% 18%, rgba(16, 185, 129, 0.10) 0%, transparent 42%),
+    radial-gradient(circle at 82% 82%, rgba(14, 165, 233, 0.10) 0%, transparent 42%),
+    linear-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+}
+body.light-mode #topBar {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-bottom: 1px solid #cbd5e1 !important;
+}
+body.light-mode .sidebar {
+  background: #ffffff !important;
+  border-right: 1px solid #cbd5e1 !important;
+}
+body.light-mode .bg-obsidian-950,
+body.light-mode .bg-obsidian-950\/70,
+body.light-mode .bg-obsidian-950\/75,
+body.light-mode .bg-obsidian-950\/80,
+body.light-mode .bg-obsidian-950\/90,
+body.light-mode .bg-obsidian-950\/92,
+body.light-mode .bg-obsidian-950\/95 {
+  background-color: #f8fafc !important;
+}
+body.light-mode .bg-obsidian-900,
+body.light-mode .bg-obsidian-900\/60,
+body.light-mode .bg-obsidian-900\/90,
+body.light-mode .bg-obsidian-900\/95 {
+  background-color: #ffffff !important;
+}
+body.light-mode .bg-obsidian-850,
+body.light-mode .bg-obsidian-800 {
+  background-color: #f8fafc !important;
+}
+body.light-mode .bg-slate-800,
+body.light-mode .bg-slate-800\/60,
+body.light-mode .bg-slate-800\/80,
+body.light-mode .bg-slate-800\/90 {
+  background-color: #e2e8f0 !important;
+}
+body.light-mode .border-slate-800,
+body.light-mode .border-slate-800\/70,
+body.light-mode .border-slate-800\/80,
+body.light-mode .border-slate-800\/90,
+body.light-mode .border-slate-700,
+body.light-mode .border-slate-700\/60,
+body.light-mode .border-slate-700\/70,
+body.light-mode .border-slate-700\/80 {
+  border-color: #cbd5e1 !important;
+}
+body.light-mode .text-white,
+body.light-mode .text-slate-200 {
+  color: #0f172a !important;
+}
+body.light-mode .text-slate-300 { color: #334155 !important; }
+body.light-mode .text-slate-400 { color: #475569 !important; }
+body.light-mode .text-slate-500 { color: #64748b !important; }
+body.light-mode .text-emerald-300, body.light-mode .text-emerald-400 { color: #047857 !important; }
+body.light-mode .text-sky-300, body.light-mode .text-sky-400, body.light-mode .text-sky-200 { color: #0369a1 !important; }
+body.light-mode .text-amber-300, body.light-mode .text-amber-400, body.light-mode .text-amber-200 { color: #b45309 !important; }
+body.light-mode .text-rose-300, body.light-mode .text-rose-400, body.light-mode .text-rose-200 { color: #be123c !important; }
+body.light-mode .text-indigo-300, body.light-mode .text-indigo-200 { color: #4338ca !important; }
+body.light-mode .text-teal-300, body.light-mode .text-teal-200 { color: #0f766e !important; }
+body.light-mode .text-lime-300 { color: #4d7c0f !important; }
+body.light-mode .text-cyan-300, body.light-mode .text-cyan-200 { color: #0e7490 !important; }
+body.light-mode .text-purple-300, body.light-mode .text-purple-400 { color: #7e22ce !important; }
+body.light-mode .text-blue-300, body.light-mode .text-blue-200 { color: #1d4ed8 !important; }
+
+body.light-mode input,
+body.light-mode select,
+body.light-mode textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+body.light-mode .leaflet-bar a {
+  background: rgba(255, 255, 255, 0.96) !important;
+  color: #0f172a !important;
+  border-bottom: 1px solid #cbd5e1 !important;
+}
+body.light-mode .leaflet-bar a:hover { background: #e2e8f0 !important; }
+body.light-mode .leaflet-control-layers {
+  background: rgba(255, 255, 255, 0.96) !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+body.light-mode .leaflet-control-layers-toggle { filter: none; }
+body.light-mode .leaflet-control-scale-line {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #0284c7 !important;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22) !important;
+}
+body.light-mode #profileDock {
+  background: rgba(255, 255, 255, 0.97) !important;
+  border-color: #94a3b8 !important;
+  box-shadow: 0 14px 40px rgba(15, 23, 42, 0.18) !important;
+}
+body.light-mode .expand-tab-btn {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #0284c7;
+}
+
+/* =========================================================================
+   UI LAB — ESTILO APLICACIÓN NATIVA DE ESCRITORIO (PC / FLUENT GIS)
+   Sobrio, limpio, sin bulla visual, tipografía Segoe UI + paleta neutra
+   ========================================================================= */
+:root {
+  --desk-bg: #141416;
+  --desk-surface: #1b1b1e;
+  --desk-panel: #202024;
+  --desk-elevated: #27272c;
+  --desk-hover: #2f2f36;
+  --desk-border: #303036;
+  --desk-border-strong: #3f3f46;
+  --desk-text: #ececef;
+  --desk-text-muted: #9ca3af;
+  --desk-accent: #3b82f6;
+  --desk-accent-hover: #2563eb;
+  --desk-accent-soft: rgba(59, 130, 246, 0.16);
+}
+
+html, body {
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Roboto', sans-serif !important;
+  background-color: var(--desk-bg) !important;
+  color: var(--desk-text) !important;
+  font-size: 13px;
+}
+
+.font-mono-tac {
+  font-family: 'Cascadia Mono', 'Consolas', 'JetBrains Mono', monospace !important;
+}
+
+/* Portada sobria tipo software de escritorio */
+.bg-tactical-grid {
+  background-color: var(--desk-bg) !important;
+  background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px) !important;
+  background-size: 32px 32px !important;
+}
+
+/* Barra superior compacta tipo Toolbar de PC (44px) */
+#topBar {
+  height: 44px !important;
+  min-height: 44px !important;
+  background: var(--desk-surface) !important;
+  backdrop-filter: none !important;
+  border-bottom: 1px solid var(--desk-border) !important;
+  padding: 0 10px !important;
+}
+
+.tab-view, .tab-view-scroll, .sidebar, .map-stage {
+  height: calc(100vh - 44px) !important;
+}
+
+/* Barra lateral sobria tipo Árbol de Capas GIS */
+.sidebar {
+  width: 320px !important;
+  min-width: 300px !important;
+  background: var(--desk-surface) !important;
+  border-right: 1px solid var(--desk-border) !important;
+}
+
+/* Reducir radios exagerados a esquinas limpias de escritorio */
+.rounded-2xl { border-radius: 8px !important; }
+.rounded-xl  { border-radius: 6px !important; }
+.rounded-lg  { border-radius: 5px !important; }
+
+/* Neutralizar colores de fondo y bordes chillones (cero bulla visual) */
+#appShell .bg-obsidian-950,
+#appShell .bg-obsidian-950\/70,
+#appShell .bg-obsidian-950\/80,
+#appShell .bg-obsidian-950\/90,
+#appShell .bg-obsidian-950\/92,
+#appShell .bg-obsidian-950\/95 {
+  background-color: var(--desk-bg) !important;
+}
+#appShell .bg-obsidian-900,
+#appShell .bg-obsidian-900\/60,
+#appShell .bg-obsidian-900\/90,
+#appShell .bg-obsidian-900\/95 {
+  background-color: var(--desk-surface) !important;
+}
+#appShell .bg-obsidian-850,
+#appShell .bg-obsidian-800 {
+  background-color: var(--desk-panel) !important;
+}
+#appShell .border-slate-800,
+#appShell .border-slate-800\/80,
+#appShell .border-slate-800\/90,
+#appShell .border-slate-700,
+#appShell .border-slate-700\/70,
+#appShell .border-slate-700\/80 {
+  border-color: var(--desk-border) !important;
+}
+
+/* Unificar botones del panel lateral a controles neutros de escritorio */
+.sidebar button:not(.acc-toggle):not(#btnAnalyzeDEM),
+#topBar button:not(.tab-btn) {
+  background-color: var(--desk-elevated) !important;
+  border: 1px solid var(--desk-border-strong) !important;
+  color: var(--desk-text) !important;
+  box-shadow: none !important;
+  font-weight: 500 !important;
+}
+.sidebar button:not(.acc-toggle):not(#btnAnalyzeDEM):hover,
+#topBar button:not(.tab-btn):hover {
+  background-color: var(--desk-hover) !important;
+  border-color: #52525b !important;
+}
+
+/* Botón primario único (Analizar Relieve / Iniciar) en Azul Acero profesional */
+#btnAnalyzeDEM, #btnStartApp {
+  background-color: var(--desk-accent) !important;
+  border: 1px solid var(--desk-accent) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+#btnAnalyzeDEM:hover, #btnStartApp:hover {
+  background-color: var(--desk-accent-hover) !important;
+}
+
+/* Pestaña activa sobria */
+.tab-btn {
+  border-radius: 4px !important;
+  font-weight: 600 !important;
+}
+.tab-btn.bg-emerald-500\/15 {
+  background-color: var(--desk-accent-soft) !important;
+  color: #60a5fa !important;
+  border-color: rgba(59, 130, 246, 0.45) !important;
+}
+
+/* Herramienta activa sobria */
+.tool-active {
+  background-color: var(--desk-accent-soft) !important;
+  border-color: var(--desk-accent) !important;
+  color: #93c5fd !important;
+  box-shadow: inset 0 0 0 1px var(--desk-accent) !important;
+}
+
+/* Títulos de acordeón más limpios y uniformes */
+.acc-toggle {
+  background-color: var(--desk-panel) !important;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+}
+.acc-toggle:hover {
+  background-color: var(--desk-elevated) !important;
+}
+.acc-toggle span.text-sky-400,
+.acc-toggle span.text-rose-400,
+.acc-toggle span.text-emerald-400,
+.acc-toggle span.text-amber-300 {
+  color: var(--desk-text) !important;
+}
+
+/* Inputs nativos sobrios */
+input, select, textarea {
+  background-color: var(--desk-bg) !important;
+  border: 1px solid var(--desk-border-strong) !important;
+  color: var(--desk-text) !important;
+  border-radius: 4px !important;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none !important;
+  border-color: var(--desk-accent) !important;
+}
+
+/* Dock inferior del Perfil DEM sobrio */
+#profileDock {
+  background: var(--desk-surface) !important;
+  border: 1px solid var(--desk-border-strong) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* Escala de mapa sobria y nítida */
+.leaflet-control-scale-line {
+  background: var(--desk-surface) !important;
+  color: var(--desk-text) !important;
+  border: 1.5px solid var(--desk-text-muted) !important;
+  border-top: none !important;
+  border-radius: 0 0 3px 3px !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.45) !important;
+}
+
+/* =========================================================================
+   MODO CLARO NATIVO (WINDOWS 11 / ARCGIS PRO LIGHT)
+   ========================================================================= */
+body.light-mode {
+  --desk-bg: #f3f3f5;
+  --desk-surface: #ffffff;
+  --desk-panel: #fafafa;
+  --desk-elevated: #f1f1f4;
+  --desk-hover: #e5e7eb;
+  --desk-border: #d4d4d8;
+  --desk-border-strong: #c4c4cc;
+  --desk-text: #18181b;
+  --desk-text-muted: #52525b;
+  --desk-accent: #0078d4;
+  --desk-accent-hover: #006cbe;
+  --desk-accent-soft: rgba(0, 120, 212, 0.12);
+}
+
+body.light-mode .tab-btn.bg-emerald-500\/15 {
+  background-color: var(--desk-accent-soft) !important;
+  color: #006cbe !important;
+  border-color: rgba(0, 120, 212, 0.4) !important;
+}
+body.light-mode .tool-active {
+  background-color: var(--desk-accent-soft) !important;
+  border-color: var(--desk-accent) !important;
+  color: #005a9e !important;
+}
+body.light-mode .sidebar button:not(.acc-toggle):not(#btnAnalyzeDEM):hover,
+body.light-mode #topBar button:not(.tab-btn):hover {
+  border-color: #a1a1aa !important;
+}
+body.light-mode .leaflet-control-scale-line {
+  background: #ffffff !important;
+  color: #18181b !important;
+  border-color: #52525b !important;
+}
+
+/* =========================================================================
+   UI LAB v2: BACKDROP-FILTER BLUR (ACRYLIC) + CCMM ESTILO WINDY + DOCK GE
+   ========================================================================= */
+#topBar {
+  background: rgba(27, 27, 30, 0.80) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+  backdrop-filter: blur(14px) saturate(140%) !important;
+}
+body.light-mode #topBar {
+  background: rgba(255, 255, 255, 0.80) !important;
+}
+
+.sidebar {
+  background: rgba(27, 27, 30, 0.88) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+  backdrop-filter: blur(14px) saturate(140%) !important;
+}
+body.light-mode .sidebar {
+  background: rgba(255, 255, 255, 0.88) !important;
+}
+
+.acrylic-panel {
+  background: rgba(24, 24, 28, 0.78);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+body.light-mode .acrylic-panel {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+}
+
+/* Perfil DEM y Drawer CCMM estilo Google Earth Pro (ancho completo abajo) */
+#profileDock {
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  transform: none !important;
+  width: 100% !important;
+  border-radius: 0 !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-bottom: none !important;
+  background: rgba(24, 24, 28, 0.86) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
+  backdrop-filter: blur(16px) saturate(140%) !important;
+}
+body.light-mode #profileDock {
+  background: rgba(255, 255, 255, 0.90) !important;
+}
+
+/* Vista CCMM a pantalla completa estilo Windy */
+#viewCCMM {
+  padding: 0 !important;
+  overflow: hidden !important;
+  position: relative;
+}
+#ccmmMapStage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #070b14;
+}
+#ccmmWindCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 450;
+  pointer-events: none;
+}
+#ccmmLightTint {
+  position: absolute;
+  inset: 0;
+  z-index: 420;
+  pointer-events: none;
+  transition: background-color 0.35s ease;
+}
+
+/* Selector de capas flotante derecho estilo Windy */
+.windy-layer-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--desk-text);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+.windy-layer-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+body.light-mode .windy-layer-btn:hover {
+  background: rgba(15, 23, 42, 0.06);
+}
+.windy-layer-btn.active {
+  background: var(--desk-accent-soft);
+  border-color: var(--desk-accent);
+  color: #60a5fa;
+}
+body.light-mode .windy-layer-btn.active {
+  color: #006cbe;
+}
+
+/* Drawer inferior retráctil tipo Google Earth Pro para CCMM */
+#ccmmDrawer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1200;
+  max-height: 48vh;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--desk-border-strong);
+}
+#ccmmDrawer.hidden { display: none !important; }
+#ccmmDrawerBody {
+  overflow-y: auto;
+  padding: 12px 16px;
+}
+
+/* Timeline 24h inferior estilo Windy */
+#ccmmTimelineBar {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  width: min(720px, calc(100vw - 24px));
+  z-index: 1100;
+  border-radius: 8px;
+  padding: 8px 12px;
+  transition: bottom 0.2s ease;
+}
+
+/* =========================================================================
+   UI LAB v3: BACKDROP-FILTER BLUR REAL SOBRE EL MAPA EN LAS 3 INTERFACES
+   - El mapa ocupa 100% de la pantalla en 1. Terreno, 2. CCMM y 3. COC/CMOC
+   - #topBar, .sidebar, controles flotantes, modales y docks flotan con Blur real
+   ========================================================================= */
+#topBar {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100% !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  z-index: 2000 !important;
+  background: rgba(20, 20, 24, 0.68) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+  backdrop-filter: blur(18px) saturate(160%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+body.light-mode #topBar {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.12) !important;
+}
+
+/* Las 3 vistas ocupan el 100% del alto (detrás de #topBar) para que el blur difumine el mapa */
+.tab-view,
+.map-stage,
+#ccmmMapStage {
+  height: 100vh !important;
+  width: 100vw !important;
+}
+
+/* Sidebars flotantes con blur real en 1. Terreno y 3. COC / CMOC */
+.sidebar {
+  position: fixed !important;
+  top: 44px !important;
+  left: 0 !important;
+  bottom: 0 !important;
+  height: calc(100vh - 44px) !important;
+  width: 320px !important;
+  min-width: 300px !important;
+  z-index: 1400 !important;
+  background: rgba(22, 22, 26, 0.70) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+  backdrop-filter: blur(18px) saturate(160%) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 6px 0 28px rgba(0, 0, 0, 0.35) !important;
+  transition: transform 0.24s cubic-bezier(.4, 0, .2, 1) !important;
+}
+body.light-mode .sidebar {
+  background: rgba(255, 255, 255, 0.74) !important;
+  border-right: 1px solid rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 6px 0 24px rgba(15, 23, 42, 0.10) !important;
+}
+
+@media (min-width: 768px) {
+  .sidebar.collapsed {
+    width: 320px !important;
+    min-width: 300px !important;
+    transform: translateX(-100%) !important;
+  }
+}
+
+/* Tarjetas internas del sidebar semitransparentes para dejar pasar el efecto glass */
+.sidebar .bg-obsidian-850,
+.sidebar .bg-obsidian-900,
+.sidebar .bg-obsidian-950,
+.sidebar .bg-obsidian-950\/70,
+.sidebar .bg-obsidian-950\/80,
+.sidebar .bg-obsidian-950\/90 {
+  background-color: rgba(24, 24, 28, 0.55) !important;
+}
+body.light-mode .sidebar .bg-obsidian-850,
+body.light-mode .sidebar .bg-obsidian-900,
+body.light-mode .sidebar .bg-obsidian-950,
+body.light-mode .sidebar .bg-obsidian-950\/70,
+body.light-mode .sidebar .bg-obsidian-950\/80,
+body.light-mode .sidebar .bg-obsidian-950\/90 {
+  background-color: rgba(255, 255, 255, 0.62) !important;
+}
+
+/* Reubicar controles superiores de Leaflet y HUDs debajo de #topBar (44px) */
+.leaflet-top {
+  top: 52px !important;
+}
+#terrainMap .leaflet-left,
+#cmocMap .leaflet-left {
+  left: 328px !important;
+  transition: left 0.24s cubic-bezier(.4, 0, .2, 1);
+}
+body.sidebar-is-collapsed #terrainMap .leaflet-left,
+body.sidebar-is-collapsed #cmocMap .leaflet-left {
+  left: 8px !important;
+}
+@media (max-width: 767px) {
+  #terrainMap .leaflet-left,
+  #cmocMap .leaflet-left {
+    left: 8px !important;
+  }
+}
+
+/* Reubicar botones flotantes y banners debajo de #topBar */
+.expand-tab-btn {
+  top: 56px !important;
+  left: 54px !important;
+  background: rgba(22, 22, 26, 0.72) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
+  backdrop-filter: blur(14px) saturate(150%) !important;
+}
+body.light-mode .expand-tab-btn {
+  background: rgba(255, 255, 255, 0.78) !important;
+}
+#terrainBanner, #cmocBanner {
+  top: 56px !important;
+  background: rgba(22, 22, 26, 0.75) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
+  backdrop-filter: blur(14px) saturate(150%) !important;
+}
+body.light-mode #terrainBanner, body.light-mode #cmocBanner {
+  background: rgba(255, 255, 255, 0.82) !important;
+}
+#btnFloatSidebarTerrain, #btnFloatSidebarCMOC {
+  top: 56px !important;
+}
+
+/* HUD de CCMM debajo de #topBar */
+#viewCCMM .acrylic-panel.top-3 {
+  top: 56px !important;
+}
+#viewCCMM .acrylic-panel.top-16 {
+  top: 108px !important;
+}
+
+/* Inspector DEM, barra de coordenadas y controles Leaflet con blur real */
+#liveInspector,
+#terrainCoordsBar,
+.leaflet-control-layers,
+.leaflet-bar a,
+.leaflet-control-scale-line {
+  -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
+  backdrop-filter: blur(14px) saturate(150%) !important;
+}
+#liveInspector,
+#terrainCoordsBar {
+  background: rgba(22, 22, 26, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+body.light-mode #liveInspector,
+body.light-mode #terrainCoordsBar {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border: 1px solid rgba(15, 23, 42, 0.14) !important;
+}
+#terrainCoordsBar {
+  left: 332px !important;
+  transition: left 0.24s cubic-bezier(.4, 0, .2, 1);
+}
+body.sidebar-is-collapsed #terrainCoordsBar {
+  left: 12px !important;
+}
+@media (max-width: 767px) {
+  #terrainCoordsBar { left: 12px !important; }
+}
+
+/* En Modo Exposición, el mapa vuelve a top: 0 */
+body.presentation-mode .leaflet-top { top: 8px !important; }
+body.presentation-mode #terrainMap .leaflet-left,
+body.presentation-mode #cmocMap .leaflet-left { left: 8px !important; }
+body.presentation-mode #terrainCoordsBar { left: 12px !important; }
+
+/* =========================================================================
+   V16: TRANSPARENCIA 48%-53% (GLASS REAL) + ALTO CONTRASTE EN MODO CLARO
+   ========================================================================= */
+#topBar {
+  background: rgba(18, 18, 22, 0.50) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(170%) !important;
+  backdrop-filter: blur(22px) saturate(170%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+body.light-mode #topBar {
+  background: rgba(255, 255, 255, 0.52) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.16) !important;
+}
+
+.sidebar {
+  background: rgba(18, 18, 22, 0.50) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(170%) !important;
+  backdrop-filter: blur(22px) saturate(170%) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+body.light-mode .sidebar {
+  background: rgba(255, 255, 255, 0.53) !important;
+  border-right: 1px solid rgba(15, 23, 42, 0.16) !important;
+}
+
+.sidebar .bg-obsidian-850,
+.sidebar .bg-obsidian-900,
+.sidebar .bg-obsidian-950,
+.sidebar .bg-obsidian-950\/70,
+.sidebar .bg-obsidian-950\/80,
+.sidebar .bg-obsidian-950\/90 {
+  background-color: rgba(20, 20, 25, 0.48) !important;
+}
+body.light-mode .sidebar .bg-obsidian-850,
+body.light-mode .sidebar .bg-obsidian-900,
+body.light-mode .sidebar .bg-obsidian-950,
+body.light-mode .sidebar .bg-obsidian-950\/70,
+body.light-mode .sidebar .bg-obsidian-950\/80,
+body.light-mode .sidebar .bg-obsidian-950\/90 {
+  background-color: rgba(255, 255, 255, 0.52) !important;
+}
+
+.acrylic-panel,
+#liveInspector,
+#terrainCoordsBar,
+.expand-tab-btn,
+#terrainBanner,
+#cmocBanner {
+  background: rgba(18, 18, 22, 0.52) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(165%) !important;
+  backdrop-filter: blur(20px) saturate(165%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+body.light-mode .acrylic-panel,
+body.light-mode #liveInspector,
+body.light-mode #terrainCoordsBar,
+body.light-mode .expand-tab-btn,
+body.light-mode #terrainBanner,
+body.light-mode #cmocBanner {
+  background: rgba(255, 255, 255, 0.54) !important;
+  border: 1px solid rgba(15, 23, 42, 0.16) !important;
+  color: #0f172a !important;
+}
+
+#profileDock,
+#ccmmDrawer {
+  background: rgba(18, 18, 22, 0.56) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
+  backdrop-filter: blur(22px) saturate(165%) !important;
+}
+body.light-mode #profileDock,
+body.light-mode #ccmmDrawer {
+  background: rgba(255, 255, 255, 0.62) !important;
+}
+
+/* Contraste reforzado en Modo Claro (corrige texto verde/pálido ilegible en avisos) */
+body.light-mode .text-emerald-200,
+body.light-mode .text-emerald-300,
+body.light-mode .text-emerald-400 {
+  color: #065f46 !important;
+}
+body.light-mode .bg-emerald-500\/10 {
+  background-color: rgba(16, 185, 129, 0.16) !important;
+  border-color: rgba(6, 95, 70, 0.35) !important;
+}
+body.light-mode .text-slate-300 { color: #1e293b !important; }
+body.light-mode .text-slate-400 { color: #334155 !important; }
+body.light-mode .text-slate-500 { color: #475569 !important; }
+body.light-mode .sidebar button:not(.acc-toggle):not(#btnAnalyzeDEM),
+body.light-mode #topBar button:not(.tab-btn) {
+  background-color: rgba(255, 255, 255, 0.72) !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.22) !important;
+}
+body.light-mode input,
+body.light-mode select,
+body.light-mode textarea {
+  background-color: rgba(255, 255, 255, 0.78) !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.22) !important;
+}
+
+/* =========================================================================
+   V16.1 FIX: ESPECIFICIDAD REAL DE TRANSPARENCIA GLASS (48%-53%) EN LAS 3 VISTAS
+   Sobrescribe #appShell y .acc-toggle para que el blur del mapa se vea nítido
+   ========================================================================= */
+#appShell #topBar {
+  background: rgba(16, 18, 24, 0.48) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(175%) !important;
+  backdrop-filter: blur(22px) saturate(175%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+body.light-mode #appShell #topBar {
+  background: rgba(255, 255, 255, 0.50) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.16) !important;
+}
+
+#appShell .sidebar {
+  background: rgba(16, 18, 24, 0.48) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(175%) !important;
+  backdrop-filter: blur(22px) saturate(175%) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+body.light-mode #appShell .sidebar {
+  background: rgba(255, 255, 255, 0.52) !important;
+  border-right: 1px solid rgba(15, 23, 42, 0.16) !important;
+}
+
+/* Tarjetas, cabeceras y acordeones dentro del sidebar con transparencia real */
+#appShell .sidebar .bg-obsidian-950,
+#appShell .sidebar .bg-obsidian-950\/70,
+#appShell .sidebar .bg-obsidian-950\/80,
+#appShell .sidebar .bg-obsidian-950\/90,
+#appShell .sidebar .bg-obsidian-900,
+#appShell .sidebar .bg-obsidian-900\/60,
+#appShell .sidebar .bg-obsidian-900\/90,
+#appShell .sidebar .bg-obsidian-850,
+#appShell .sidebar .bg-obsidian-800,
+#appShell .sidebar .acc-toggle {
+  background-color: rgba(18, 20, 28, 0.34) !important;
+}
+#appShell .sidebar .acc-toggle:hover {
+  background-color: rgba(255, 255, 255, 0.10) !important;
+}
+body.light-mode #appShell .sidebar .bg-obsidian-950,
+body.light-mode #appShell .sidebar .bg-obsidian-950\/70,
+body.light-mode #appShell .sidebar .bg-obsidian-950\/80,
+body.light-mode #appShell .sidebar .bg-obsidian-950\/90,
+body.light-mode #appShell .sidebar .bg-obsidian-900,
+body.light-mode #appShell .sidebar .bg-obsidian-900\/60,
+body.light-mode #appShell .sidebar .bg-obsidian-900\/90,
+body.light-mode #appShell .sidebar .bg-obsidian-850,
+body.light-mode #appShell .sidebar .bg-obsidian-800,
+body.light-mode #appShell .sidebar .acc-toggle {
+  background-color: rgba(255, 255, 255, 0.38) !important;
+}
+body.light-mode #appShell .sidebar .acc-toggle:hover {
+  background-color: rgba(15, 23, 42, 0.07) !important;
+}
+
+/* Botones e inputs translúcidos con buen contraste */
+#appShell .sidebar button:not(.acc-toggle):not(#btnAnalyzeDEM),
+#appShell #topBar button:not(.tab-btn) {
+  background-color: rgba(30, 34, 46, 0.52) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+#appShell .sidebar button:not(.acc-toggle):not(#btnAnalyzeDEM):hover,
+#appShell #topBar button:not(.tab-btn):hover {
+  background-color: rgba(50, 56, 74, 0.65) !important;
+}
+body.light-mode #appShell .sidebar button:not(.acc-toggle):not(#btnAnalyzeDEM),
+body.light-mode #appShell #topBar button:not(.tab-btn) {
+  background-color: rgba(255, 255, 255, 0.58) !important;
+  border-color: rgba(15, 23, 42, 0.18) !important;
+  color: #0f172a !important;
+}
+
+#appShell .sidebar input,
+#appShell .sidebar select,
+#appShell .sidebar textarea {
+  background-color: rgba(12, 14, 20, 0.48) !important;
+}
+body.light-mode #appShell .sidebar input,
+body.light-mode #appShell .sidebar select,
+body.light-mode #appShell .sidebar textarea {
+  background-color: rgba(255, 255, 255, 0.62) !important;
+  color: #0f172a !important;
+}
+
+/* Paneles flotantes de CCMM, Timeline y Docks */
+#appShell .acrylic-panel,
+#appShell #liveInspector,
+#appShell #terrainCoordsBar,
+#appShell .expand-tab-btn,
+#appShell #terrainBanner,
+#appShell #cmocBanner {
+  background: rgba(16, 18, 24, 0.50) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(175%) !important;
+  backdrop-filter: blur(22px) saturate(175%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+body.light-mode #appShell .acrylic-panel,
+body.light-mode #appShell #liveInspector,
+body.light-mode #appShell #terrainCoordsBar,
+body.light-mode #appShell .expand-tab-btn,
+body.light-mode #appShell #terrainBanner,
+body.light-mode #appShell #cmocBanner {
+  background: rgba(255, 255, 255, 0.53) !important;
+  border: 1px solid rgba(15, 23, 42, 0.16) !important;
+  color: #0f172a !important;
+}
