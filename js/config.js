@@ -97,7 +97,8 @@ const state = {
   ccmmPlaying: false,
   ccmmPlayTimer: null,
   ccmmWindAnimId: null,
-  ccmmActiveLayers: { wind: true, rain: true, radar: false, clouds: false, river: true },
+  ccmmActiveLayers: { heat: true, wind: true, rain: true, radar: false, clouds: true, fog: true, river: true },
+  ccmmHeatOverlay: null, ccmmAnimState: { rainOp: 0, fogOp: 0, cloudOp: 0, lightning: 0 },
   rainViewerLayer: null,
 
   // Interfaz 3: COC / CMOC

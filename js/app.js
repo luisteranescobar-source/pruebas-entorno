@@ -2,10 +2,11 @@
 function setSidebarCollapsed(collapsed) {
   state.sidebarCollapsed = collapsed;
   document.body.classList.toggle('sidebar-is-collapsed', collapsed);
-  ['terrainSidebar', 'cmocSidebar'].forEach(id => document.getElementById(id)?.classList.toggle('collapsed', collapsed));
-  ['btnExpandTerrain', 'btnExpandCMOC'].forEach(id => document.getElementById(id)?.classList.toggle('hidden', !collapsed));
+  ['terrainSidebar', 'ccmmSidebar', 'cmocSidebar'].forEach(id => document.getElementById(id)?.classList.toggle('collapsed', collapsed));
+  ['btnExpandTerrain', 'btnExpandCCMM', 'btnExpandCMOC'].forEach(id => document.getElementById(id)?.classList.toggle('hidden', !collapsed));
   setTimeout(() => {
     refreshMapSize(state.terrainMap);
+    refreshMapSize(state.ccmmMap);
     refreshMapSize(state.cmocMap);
   }, 240);
 }
@@ -67,12 +68,12 @@ function switchTab(tab) {
   document.getElementById('btnTopKMZ').textContent = tab === 'coc' ? 'KMZ CMOC' : (tab === 'ccmm' ? 'KMZ CCMM' : 'KMZ Terreno');
   if (tab !== 'ccmm' && typeof stopWindAnimation === 'function') stopWindAnimation();
   if (tab === 'terreno') refreshMapSize(state.terrainMap);
-  if (tab === 'ccmm') setTimeout(() => { initCCMMMap(); refreshMapSize(state.ccmmMap); applyCcmmTimelineHour(state.ccmmHourIdx); if (state.ccmmActiveLayers.wind) startWindAnimation(); }, 100);
+  if (tab === 'ccmm') setTimeout(() => { initCCMMMap(); refreshMapSize(state.ccmmMap); applyCcmmTimelineHour(state.ccmmHourIdx); startWindAnimation(); }, 100);
   if (tab === 'coc') setTimeout(() => { initCMOCMap(); syncCMOCBaseObstacles(); refreshMapSize(state.cmocMap); }, 100);
 }
 
 function toggleMobileSidebar() {
-  const el = state.activeTab === 'coc' ? document.getElementById('cmocSidebar') : document.getElementById('terrainSidebar');
+  const el = state.activeTab === 'coc' ? document.getElementById('cmocSidebar') : (state.activeTab === 'ccmm' ? document.getElementById('ccmmSidebar') : document.getElementById('terrainSidebar'));
   if (el) el.classList.toggle('open');
   refreshMapSize(state.terrainMap); refreshMapSize(state.cmocMap);
 }
@@ -286,7 +287,7 @@ window.onload = function() {
     el.addEventListener('change', readCCMMFromInputs);
   });
   ['tbDate', 'tbICNM', 'tbFCNV', 'tbMoonPhase', 'tbDayRange', 'tbMoonRise', 'tbMoonSet', 'tbFogLabel', 'tbFogStart', 'tbFogEnd', 'tbFogActive', 'tbShowWindows'].forEach(id => {
-    document.getElementById(id).addEventListener('change', () => { rebuildVisibilityTable(); renderCCMMMatrix(); });
+    document.getElementById(id).addEventListener('change', () => { rebuildVisibilityTable(); renderCCMMMatrix(); renderCCMMCards(false); renderCcmmHourlyStrips(); });
     document.getElementById(id).addEventListener('input', rebuildVisibilityTable);
   });
   bindClick('btnExportVisPNG', exportVisibilityPNG); bindClick('btnExportVisSVG', exportVisibilitySVG);
@@ -295,7 +296,16 @@ window.onload = function() {
   bindClick('btnCcmmModeAcad', () => setCcmmSourceMode('academic'));
   bindClick('btnOpenCcmmVis', () => openCcmmDrawer('vis'));
   bindClick('btnOpenCcmmMatrix', () => openCcmmDrawer('matrix'));
-  bindClick('btnOpenCcmmParams', () => openCcmmDrawer('params'));
+  bindClick('btnCollapseCCMM', () => setSidebarCollapsed(true));
+  bindClick('btnExpandCCMM', () => setSidebarCollapsed(false));
+  bindClick('btnFloatSidebarCCMM', toggleMobileSidebar);
+  bindClick('btnOpenCcmmDashboard', openCcmmDashboard);
+  bindClick('btnCloseCcmmDashboard', () => document.getElementById('modalCcmmDashboard').classList.add('hidden'));
+  bindClick('btnExportDashHTML', exportDashboardHTML);
+  bindClick('btnExportDashPNG', exportDashboardPNG);
+  bindClick('btnLayerHeat', () => toggleCcmmLayer('heat'));
+  bindClick('btnLayerFog', () => toggleCcmmLayer('fog'));
+  document.getElementById('chkShowHeatMap')?.addEventListener('change', (e) => { state.ccmmActiveLayers.heat = e.target.checked; document.getElementById('btnLayerHeat')?.classList.toggle('active', e.target.checked); renderThermalHeatMap(); });
   bindClick('btnCloseCcmmDrawer', closeCcmmDrawer);
   bindClick('btnExportCCMMKMZ', exportCCMMKMZ);
   document.querySelectorAll('.ccmm-drawer-tab').forEach(b => b.addEventListener('click', () => openCcmmDrawer(b.dataset.ccmmTab)));
