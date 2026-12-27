@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=16.1" />
+  <link rel="stylesheet" href="css/styles.css?v=16.2" />
 </head>
 <body>
 
@@ -399,7 +399,7 @@
               <span id="badgeSoil" class="text-[10px] font-mono-tac px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-300">0 zonas</span>
             </button>
             <div id="accSoil" class="hidden p-3 space-y-2 border-t border-slate-800/80">
-              <button id="btnLoadSoilAuto" type="button" class="w-full py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/45 text-amber-300 text-xs font-bold cursor-pointer">Estimar Suelo (SoilGrids)</button>
+              <button id="btnLoadSoilAuto" type="button" class="w-full py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/45 text-amber-300 text-xs font-bold cursor-pointer">Estimar Suelo (OSM+DEM)</button>
               <div class="grid grid-cols-2 gap-1.5">
                 <select id="selSoilType" class="bg-obsidian-950 border border-slate-700/80 rounded-lg px-2 py-1 text-[11px] text-white">
                   <option value="Rocoso">Rocoso (7-50 Kg/cm²)</option>
@@ -608,6 +608,7 @@
           <div id="inspElev" class="text-white font-bold">Cota: -- m</div>
           <div id="inspSlope" class="text-amber-300">Pendiente: --%</div>
           <div id="inspClass" class="font-bold text-emerald-400">Clase: --</div>
+          <div id="inspSoil" class="text-slate-300 hidden">Suelo: --</div>
         </div>
 
         <div id="terrainCoordsBar" class="absolute bottom-12 left-3 z-[1050] bg-obsidian-950/90 backdrop-blur-md border border-slate-700/70 rounded-lg px-3 py-1 text-[10.5px] font-mono-tac text-slate-200 shadow-lg whitespace-nowrap">
@@ -1177,11 +1178,11 @@
   <div id="toastBox" class="fixed top-16 right-4 z-[6000] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
     <!-- Scripts Modulares -->
-  <script src="js/config.js?v=16.1"></script>
-  <script src="js/terreno.js?v=16.1"></script>
-  <script src="js/ccmm.js?v=16.1"></script>
-  <script src="js/cmoc.js?v=16.1"></script>
-  <script src="js/export.js?v=16.1"></script>
-  <script src="js/app.js?v=16.1"></script>
+  <script src="js/config.js?v=16.2"></script>
+  <script src="js/terreno.js?v=16.2"></script>
+  <script src="js/ccmm.js?v=16.2"></script>
+  <script src="js/cmoc.js?v=16.2"></script>
+  <script src="js/export.js?v=16.2"></script>
+  <script src="js/app.js?v=16.2"></script>
 </body>
 </html>

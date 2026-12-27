@@ -447,14 +447,26 @@ function sampleDEMAt(lat, lng) {
 }
 
 function updateLiveInspector(lat, lng) {
-  const s = sampleDEMAt(lat, lng); if (!s) return;
-  const th = FORCE_THRESHOLDS[state.force];
-  let cls = 'Adecuado', col = 'text-emerald-400';
-  if (s.slope >= th.imped) { cls = 'Impeditivo'; col = 'text-rose-400'; }
-  else if (s.slope >= th.restr) { cls = 'Restrictivo'; col = 'text-amber-400'; }
-  document.getElementById('inspElev').textContent = `Cota: ${Math.round(s.elev)} m`;
-  document.getElementById('inspSlope').textContent = `Pendiente: ${s.slope.toFixed(1)}%`;
-  const el = document.getElementById('inspClass'); el.textContent = `Clase (${th.label}): ${cls}`; el.className = `font-bold ${col}`;
+  const s = sampleDEMAt(lat, lng);
+  if (s) {
+    const th = FORCE_THRESHOLDS[state.force];
+    let cls = 'Adecuado', col = 'text-emerald-400';
+    if (s.slope >= th.imped) { cls = 'Impeditivo'; col = 'text-rose-400'; }
+    else if (s.slope >= th.restr) { cls = 'Restrictivo'; col = 'text-amber-400'; }
+    document.getElementById('inspElev').textContent = `Cota: ${Math.round(s.elev)} m`;
+    document.getElementById('inspSlope').textContent = `Pendiente: ${s.slope.toFixed(1)}%`;
+    const el = document.getElementById('inspClass'); el.textContent = `Clase (${th.label}): ${cls}`; el.className = `font-bold ${col}`;
+  }
+  const soilEl = document.getElementById('inspSoil');
+  if (soilEl) {
+    const sl = typeof sampleSoilAt === 'function' ? sampleSoilAt(lat, lng) : null;
+    if (sl) {
+      soilEl.textContent = `Suelo: ${sl.soilType} (${sl.res})`;
+      soilEl.classList.remove('hidden');
+    } else {
+      soilEl.classList.add('hidden');
+    }
+  }
 }
 
 function clearRelief() {
@@ -619,105 +631,149 @@ function clearVeg() { state.vegPolys = []; state.vegDraft = []; if (state.vegDra
 // =========================================================================
 // 4. NATURALEZA DEL SUELO (SOILGRIDS / OSM + MANUAL ME 1-132)
 // =========================================================================
+const SOIL_CODE_MAP = [
+  null,
+  { soilType: 'Rocoso',              res: '7 - 50 Kg/cm²',  cls: 'adecuado',    rgb: [148, 163, 184] }, // 1
+  { soilType: 'Pedregoso',           res: '5 - 7 Kg/cm²',   cls: 'adecuado',    rgb: [120, 134, 155] }, // 2
+  { soilType: 'Arenoso (fino)',      res: '2 - 3 Kg/cm²',   cls: 'restrictivo', rgb: [234, 179, 8]   }, // 3
+  { soilType: 'Arcilloso con arena', res: '2 - 3 Kg/cm²',   cls: 'adecuado',    rgb: [180, 83, 9]    }, // 4
+  { soilType: 'Arcilloso húmedo',    res: '0.5 - 1 Kg/cm²', cls: 'restrictivo', rgb: [146, 64, 14]   }, // 5
+  { soilType: 'Pantanoso',           res: '< 0.5 Kg/cm²',   cls: 'impeditivo',  rgb: [15, 118, 110]  }  // 6
+];
+
 async function detectSoilAuto() {
   if (state.vertices.length < 3) return showToast('Traza el AO primero.', 'warn');
-  const btn = document.getElementById('btnLoadSoilAuto'); btn.textContent = 'Analizando Suelo (OSM+DEM)...';
-  let added = 0;
+  const btn = document.getElementById('btnLoadSoilAuto');
+  btn.textContent = 'Analizando Suelo (OSM+DEM)...';
   try {
     const b = state.aoPolygon.getBounds();
     const bbox = `${b.getSouth()},${b.getWest()},${b.getNorth()},${b.getEast()}`;
 
-    // 1. Consultar polígonos reales de superficie en OSM (glaciares, roca, arena, humedales)
+    // 1. Polígonos reales de superficie en OSM (glaciares, roca, pedregal, arena, humedales)
+    const osmZones = [];
     try {
       const q = `[out:json][timeout:14];(way["natural"~"^(glacier|bare_rock|scree|sand|beach|dune|wetland|mud)$"](${bbox});way["wetland"](${bbox}););out body;>;out skel qt;`;
       const data = await fetchOverpass(q);
       const nodes = {}; (data.elements || []).forEach(el => { if (el.type === 'node') nodes[el.id] = { lat: el.lat, lng: el.lon }; });
       (data.elements || []).forEach(el => {
-        if (el.type === 'way' && el.nodes && added < 35) {
+        if (el.type === 'way' && el.nodes && osmZones.length < 40) {
           const coords = el.nodes.map(id => nodes[id]).filter(Boolean);
           if (coords.length >= 3) {
             const nat = el.tags?.natural || '', wet = el.tags?.wetland || '';
-            let soilType = 'Rocoso', src = 'OSM (Roca/Glaciar)';
-            if (nat === 'glacier' || nat === 'bare_rock') { soilType = 'Rocoso'; src = nat === 'glacier' ? 'OSM (Glaciar/Roca)' : 'OSM (Roca viva)'; }
-            else if (nat === 'scree') { soilType = 'Pedregoso'; src = 'OSM (Pedregal)'; }
-            else if (nat === 'sand' || nat === 'beach' || nat === 'dune') { soilType = 'Arenoso (fino)'; src = 'OSM (Arena/Duna)'; }
-            else if (nat === 'wetland' || nat === 'mud' || wet) { soilType = 'Pantanoso'; src = 'OSM (Humedal/Bofedal)'; }
-            const info = SOIL_TYPES_ME1132[soilType];
-            state.soilPolys.push({ id: 'soil_osm_' + el.id, soilType, res: info.res, cls: info.defaultCls, source: src, name: `${soilType} (${src})`, coords });
-            added++;
+            let code = 1, src = 'OSM (Roca/Glaciar)';
+            if (nat === 'glacier' || nat === 'bare_rock') { code = 1; src = nat === 'glacier' ? 'OSM (Glaciar/Roca)' : 'OSM (Roca viva)'; }
+            else if (nat === 'scree') { code = 2; src = 'OSM (Pedregal)'; }
+            else if (nat === 'sand' || nat === 'beach' || nat === 'dune') { code = 3; src = 'OSM (Arena/Duna)'; }
+            else if (nat === 'wetland' || nat === 'mud' || wet) { code = 6; src = 'OSM (Humedal/Bofedal)'; }
+            let minLat = 90, maxLat = -90, minLng = 180, maxLng = -180;
+            coords.forEach(p => { if (p.lat < minLat) minLat = p.lat; if (p.lat > maxLat) maxLat = p.lat; if (p.lng < minLng) minLng = p.lng; if (p.lng > maxLng) maxLng = p.lng; });
+            osmZones.push({ code, src, coords, minLat, maxLat, minLng, maxLng });
           }
         }
       });
     } catch (_) {}
 
-    // 2. Clasificación geomorfológica por DEM (ideal para nevados, sierra y laderas del Perú)
-    if (state.dem) {
-      const { width: W, height: H, bounds, elev, slope } = state.dem;
-      const step = Math.max(10, Math.floor(Math.min(W, H) / 10));
-      let demZones = 0;
-      for (let y = step; y < H - step && demZones < 14; y += step) {
-        const lat = bounds.north - (y / H) * (bounds.north - bounds.south);
-        for (let x = step; x < W - step && demZones < 14; x += step) {
-          const lng = bounds.west + (x / W) * (bounds.east - bounds.west);
-          if (!pointInPolygon(lat, lng, state.vertices)) continue;
-          const e = elev[y * W + x], s = slope[y * W + x];
-          if (e >= 4000 || s >= 35) {
-            const dLat = (step / H) * (bounds.north - bounds.south) * 0.48;
-            const dLng = (step / W) * (bounds.east - bounds.west) * 0.48;
-            const soilType = e >= 4200 ? 'Rocoso' : 'Pedregoso';
-            const info = SOIL_TYPES_ME1132[soilType];
-            const src = e >= 4200 ? `DEM Alta Montaña (${Math.round(e)}m)` : `DEM Ladera Escarpada (${s.toFixed(0)}%)`;
-            state.soilPolys.push({
-              id: 'soil_dem_' + Date.now() + '_' + demZones, soilType, res: info.res, cls: info.defaultCls, source: src, name: `${soilType} (${src})`,
-              coords: [
-                { lat: lat + dLat, lng: lng - dLng }, { lat: lat + dLat, lng: lng + dLng },
-                { lat: lat - dLat, lng: lng + dLng }, { lat: lat - dLat, lng: lng - dLng }
-              ]
-            });
-            demZones++; added++;
+    // 2. Consultar SoilGrids para el suelo base del valle/zonas planas (si devuelve datos reales)
+    const c = getAOCenter();
+    const sCenter = sampleDEMAt(c.lat, c.lng);
+    let baseCode = 4; // Arcilloso con arena por defecto solo en valles templados
+    let baseSrc = 'DEM Valle';
+    try {
+      const url = `https://rest.isric.org/soilgrids/v2.0/properties/query?lon=${c.lng.toFixed(4)}&lat=${c.lat.toFixed(4)}&property=clay&property=sand&depth=0-5cm&value=mean`;
+      const res = await fetch(url);
+      if (res.ok) {
+        const data = await res.json();
+        const layers = data.properties?.layers || [];
+        const clay = layers.find(l => l.name === 'clay')?.depths?.[0]?.values?.mean;
+        const sand = layers.find(l => l.name === 'sand')?.depths?.[0]?.values?.mean;
+        if (clay != null && sand != null) {
+          if (sand > 620) baseCode = 3;
+          else if (clay > 380) baseCode = state.ccmmData.rain7 > 15 ? 5 : 4;
+          else baseCode = 4;
+          baseSrc = `SoilGrids (Arena ${Math.round(sand/10)}%, Arcilla ${Math.round(clay/10)}%)`;
+        }
+      }
+    } catch (_) {}
+
+    if (baseSrc === 'DEM Valle' && sCenter) {
+      if (sCenter.elev >= 3800) { baseCode = 1; baseSrc = `DEM Alta Montaña (${Math.round(sCenter.elev)}m)`; }
+      else if (sCenter.elev < 250 && (state.ccmmData.rain7 || 0) < 5) { baseCode = 3; baseSrc = 'DEM Costa Árida'; }
+      else if ((state.ccmmData.rain7 || 0) >= 15) { baseCode = 5; baseSrc = 'DEM Valle Húmedo'; }
+    }
+
+    // 3. Generar capa continua pixel a pixel recortada al AO (cero cuadrados, 100% cubierto)
+    const north = b.getNorth(), south = b.getSouth(), east = b.getEast(), west = b.getWest();
+    const aspect = ((east - west) * Math.cos(c.lat * Math.PI / 180)) / (north - south || 1e-6);
+    const outW = aspect >= 1 ? 360 : Math.max(120, Math.round(360 * aspect));
+    const outH = aspect >= 1 ? Math.max(120, Math.round(360 / aspect)) : 360;
+
+    const grid = new Uint8Array(outW * outH);
+    const canvas = document.createElement('canvas'); canvas.width = outW; canvas.height = outH;
+    const ctx = canvas.getContext('2d');
+    const img = ctx.createImageData(outW, outH);
+    const d = img.data;
+    const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+
+    for (let py = 0; py < outH; py++) {
+      const lat = north - (py / (outH - 1)) * (north - south);
+      for (let px = 0; px < outW; px++) {
+        const lng = west + (px / (outW - 1)) * (east - west);
+        if (!pointInPolygon(lat, lng, state.vertices)) continue;
+
+        let code = baseCode;
+        // Prioridad 1: Polígono real de OSM
+        let hitOsm = false;
+        for (const z of osmZones) {
+          if (lat >= z.minLat && lat <= z.maxLat && lng >= z.minLng && lng <= z.maxLng && pointInPolygon(lat, lng, z.coords)) {
+            code = z.code; hitOsm = true; break;
           }
         }
+        // Prioridad 2: DEM continuo (alta montaña y laderas escarpadas sin cuadrados)
+        if (!hitOsm && state.dem) {
+          const s = sampleDEMAt(lat, lng);
+          if (s) {
+            if (s.elev >= 4000) code = 1; // Rocoso
+            else if (s.slope >= 32) code = 2; // Pedregoso en cerros/laderas
+            else if (s.elev < 200 && (state.ccmmData.rain7 || 0) < 5) code = 3; // Arenoso costero
+          }
+        }
+
+        const idx = py * outW + px;
+        grid[idx] = code;
+        counts[code]++;
+        const rgb = SOIL_CODE_MAP[code].rgb;
+        const p = idx * 4;
+        d[p] = rgb[0]; d[p + 1] = rgb[1]; d[p + 2] = rgb[2]; d[p + 3] = 115;
       }
     }
 
-    // 3. SoilGrids solo si devuelve datos reales (nunca inventar "Arcilloso" en nevados)
-    if (added === 0) {
-      const c = getAOCenter();
-      const sCenter = sampleDEMAt(c.lat, c.lng);
-      let soilType = null, src = 'SoilGrids';
-      try {
-        const url = `https://rest.isric.org/soilgrids/v2.0/properties/query?lon=${c.lng.toFixed(4)}&lat=${c.lat.toFixed(4)}&property=clay&property=sand&depth=0-5cm&value=mean`;
-        const res = await fetch(url);
-        if (res.ok) {
-          const data = await res.json();
-          const layers = data.properties?.layers || [];
-          const clay = layers.find(l => l.name === 'clay')?.depths?.[0]?.values?.mean;
-          const sand = layers.find(l => l.name === 'sand')?.depths?.[0]?.values?.mean;
-          if (clay != null && sand != null) {
-            if (sand > 620) soilType = 'Arenoso (fino)';
-            else if (clay > 380) soilType = state.ccmmData.rain7 > 15 ? 'Arcilloso húmedo' : 'Arcilloso compacto';
-            else soilType = 'Arcilloso con arena';
-            src = `SoilGrids (Arena ${Math.round(sand/10)}%, Arcilla ${Math.round(clay/10)}%)`;
-          }
-        }
-      } catch (_) {}
+    ctx.putImageData(img, 0, 0);
+    state.soilRaster = {
+      width: outW, height: outH, bounds: { north, south, east, west },
+      grid, dataUrl: canvas.toDataURL('image/png'), rgba: new Uint8Array(d), baseSrc, counts
+    };
 
-      if (!soilType && sCenter) {
-        if (sCenter.elev >= 3800 || sCenter.slope >= 30) { soilType = 'Rocoso'; src = `DEM (${Math.round(sCenter.elev)}m)`; }
-        else if (sCenter.elev < 250 && state.ccmmData.rain7 < 5) { soilType = 'Arenoso (fino)'; src = 'DEM Costa Árida'; }
-        else { soilType = 'Pedregoso'; src = 'DEM Terreno Andino'; }
-      }
-      if (soilType) {
-        const info = SOIL_TYPES_ME1132[soilType];
-        state.soilPolys.push({ id: 'soil_' + Date.now(), soilType, res: info.res, cls: info.defaultCls, source: src, name: `${soilType} (${src})`, coords: [...state.vertices] });
-        added++;
-      }
-    }
-
+    // Mantener solo polígonos manuales en soilPolys (no llenar con cuadros)
+    state.soilPolys = state.soilPolys.filter(s => s.source === 'Manual');
+    document.getElementById('liveInspector')?.classList.remove('hidden');
     renderSoilLayers();
-    showToast(added ? `Naturaleza del suelo detectada: ${added} zona(s) con OSM/DEM/SoilGrids.` : 'No se pudo estimar el suelo automáticamente. Usa el trazado manual.', added ? 'success' : 'warn');
+    showToast('Naturaleza del Suelo generada de forma continua (100% del AO).', 'success');
   } catch (err) { showToast(err.message, 'error'); }
   finally { btn.textContent = 'Estimar Suelo (OSM+DEM)'; }
+}
+
+function sampleSoilAt(lat, lng) {
+  // Primero revisar polígonos manuales
+  for (const s of state.soilPolys) {
+    if (pointInPolygon(lat, lng, s.coords)) return { soilType: s.soilType, res: s.res, cls: s.cls };
+  }
+  if (!state.soilRaster) return null;
+  const { width: W, height: H, bounds, grid } = state.soilRaster;
+  if (lat > bounds.north || lat < bounds.south || lng < bounds.west || lng > bounds.east) return null;
+  const x = Math.min(W - 1, Math.max(0, Math.floor((lng - bounds.west) / (bounds.east - bounds.west) * (W - 1))));
+  const y = Math.min(H - 1, Math.max(0, Math.floor((bounds.north - lat) / (bounds.north - bounds.south) * (H - 1))));
+  const code = grid[y * W + x];
+  return code ? SOIL_CODE_MAP[code] : null;
 }
 
 function finishSoilPoly() {
@@ -727,7 +783,7 @@ function finishSoilPoly() {
   const res = SOIL_TYPES_ME1132[soilType]?.res || '--';
   state.soilPolys.push({ id: 'soil_' + Date.now(), soilType, res, cls, source: 'Manual', name: `${soilType} (${res})`, coords: [...state.soilDraft] });
   state.soilDraft = []; if (state.soilDraftLayer) { state.terrainMap.removeLayer(state.soilDraftLayer); state.soilDraftLayer = null; }
-  renderSoilLayers(); setTerrainDrawMode('none'); showToast('Zona de suelo guardada.', 'success');
+  renderSoilLayers(); setTerrainDrawMode('none'); showToast('Zona manual de suelo guardada.', 'success');
 }
 
 function getSoilColor(soilType) {
@@ -740,19 +796,33 @@ function getSoilColor(soilType) {
 
 function renderSoilLayers() {
   state.soilGroup.clearLayers();
-  if (document.getElementById('chkShowSoil').checked) {
+  if (state.soilOverlay && state.terrainMap) { state.terrainMap.removeLayer(state.soilOverlay); state.soilOverlay = null; }
+  const show = document.getElementById('chkShowSoil').checked;
+  if (show && state.soilRaster) {
+    const b = state.soilRaster.bounds;
+    state.soilOverlay = L.imageOverlay(state.soilRaster.dataUrl, [[b.south, b.west], [b.north, b.east]], { opacity: 0.72, interactive: false }).addTo(state.terrainMap);
+  }
+  if (show) {
     state.soilPolys.forEach((s, idx) => {
       const col = getSoilColor(s.soilType);
       const poly = L.polygon(s.coords.map(p => [p.lat, p.lng]), {
-        color: col, weight: 1.8, dashArray: '4,4', fillColor: col, fillOpacity: 0.24
-      }).bindTooltip(`${s.soilType} (${s.res}) — ${s.cls.toUpperCase()} · ${s.source || 'Estimado'} (Clic der. borrar)`).addTo(state.soilGroup);
+        color: col, weight: 2, dashArray: '4,4', fillColor: col, fillOpacity: 0.30
+      }).bindTooltip(`${s.soilType} (${s.res}) — ${s.cls.toUpperCase()} · Manual (Clic der. borrar)`).addTo(state.soilGroup);
       attachTerrainEraser(poly, () => { state.soilPolys.splice(idx, 1); renderSoilLayers(); }, s.soilType);
     });
   }
-  document.getElementById('badgeSoil').textContent = `${state.soilPolys.length} zonas`;
+  const activeTypes = state.soilRaster ? Object.values(state.soilRaster.counts).filter(v => v > 0).length : 0;
+  document.getElementById('badgeSoil').textContent = state.soilRaster ? `${activeTypes} tipos` : `${state.soilPolys.length} zonas`;
   renderSoilList();
 }
-function clearSoil() { state.soilPolys = []; state.soilDraft = []; if (state.soilDraftLayer) { state.terrainMap.removeLayer(state.soilDraftLayer); state.soilDraftLayer = null; } renderSoilLayers(); }
+
+function clearSoil() {
+  state.soilPolys = []; state.soilDraft = []; state.soilRaster = null;
+  if (state.soilOverlay && state.terrainMap) { state.terrainMap.removeLayer(state.soilOverlay); state.soilOverlay = null; }
+  if (state.soilDraftLayer) { state.terrainMap.removeLayer(state.soilDraftLayer); state.soilDraftLayer = null; }
+  const el = document.getElementById('inspSoil'); if (el) el.classList.add('hidden');
+  renderSoilLayers();
+}
 
 // =========================================================================
 // 5. HIDROGRAFÍA (OSM + HEXÁGONOS [V | P] EDITABLES FIG. 4.5)
@@ -1167,7 +1237,20 @@ window.deleteVegItem = (i) => { state.vegPolys.splice(i, 1); renderVegLayers(); 
 function renderSoilList() {
   const el = document.getElementById('soilList');
   if (!el) return;
-  if (!state.soilPolys.length) { el.innerHTML = '<div class="text-center italic py-1 text-slate-500">Sin zonas de suelo</div>'; return; }
+  let summaryHtml = '';
+  if (state.soilRaster) {
+    const tot = Object.values(state.soilRaster.counts).reduce((a, b) => a + b, 0) || 1;
+    summaryHtml = Object.entries(state.soilRaster.counts).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k, v]) => {
+      const m = SOIL_CODE_MAP[Number(k)];
+      const pct = ((v / tot) * 100).toFixed(0);
+      return `<div class="flex items-center justify-between px-2 py-1 rounded bg-obsidian-900">
+        <span class="flex items-center gap-1.5 truncate"><span class="w-2.5 h-2.5 rounded-sm inline-block shrink-0" style="background:rgb(${m.rgb.join(',')});"></span><span class="font-semibold">${m.soilType}</span></span>
+        <span class="font-mono-tac text-[9.5px] text-slate-400 shrink-0">${pct}% · ${m.res}</span>
+      </div>`;
+    }).join('');
+  }
+  if (!state.soilPolys.length && !summaryHtml) { el.innerHTML = '<div class="text-center italic py-1 text-slate-500">Sin zonas de suelo</div>'; return; }
+  if (!state.soilPolys.length) { el.innerHTML = summaryHtml; return; }
   el.innerHTML = state.soilPolys.map((s, i) => `
     <div class="flex items-center justify-between gap-1 bg-obsidian-900 px-2 py-1 rounded">
       <div class="truncate"><span class="text-amber-300 font-semibold">${s.soilType}</span> <span class="text-[9.5px] text-slate-400">(${s.res} · ${s.cls})</span></div>

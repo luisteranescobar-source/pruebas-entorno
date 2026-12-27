@@ -1109,3 +1109,119 @@ body.light-mode #appShell #cmocBanner {
   border: 1px solid rgba(15, 23, 42, 0.16) !important;
   color: #0f172a !important;
 }
+
+/* =========================================================================
+   V16.2: +5% TRANSPARENCIA (43%-48%), SIDEBAR FLOTANTE AUTO-HEIGHT Y .tool-active NÍTIDO
+   ========================================================================= */
+#appShell #topBar {
+  background: rgba(16, 18, 24, 0.43) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(175%) !important;
+  backdrop-filter: blur(22px) saturate(175%) !important;
+}
+body.light-mode #appShell #topBar {
+  background: rgba(255, 255, 255, 0.45) !important;
+}
+
+/* Barra lateral flotante: alto ajustado al contenido (no se estira vacía hasta abajo) */
+#appShell .sidebar {
+  top: 52px !important;
+  left: 8px !important;
+  bottom: auto !important;
+  height: auto !important;
+  max-height: calc(100vh - 64px) !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  background: rgba(16, 18, 24, 0.43) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(175%) !important;
+  backdrop-filter: blur(22px) saturate(175%) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42) !important;
+  padding-bottom: 4px;
+}
+body.light-mode #appShell .sidebar {
+  background: rgba(255, 255, 255, 0.47) !important;
+  border: 1px solid rgba(15, 23, 42, 0.16) !important;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14) !important;
+}
+
+@media (min-width: 768px) {
+  #appShell .sidebar.collapsed {
+    transform: translateX(calc(-100% - 16px)) !important;
+  }
+}
+
+/* Tarjetas internas y paneles flotantes ~43%-47% */
+#appShell .sidebar .bg-obsidian-950,
+#appShell .sidebar .bg-obsidian-950\/70,
+#appShell .sidebar .bg-obsidian-950\/80,
+#appShell .sidebar .bg-obsidian-950\/90,
+#appShell .sidebar .bg-obsidian-900,
+#appShell .sidebar .bg-obsidian-900\/60,
+#appShell .sidebar .bg-obsidian-900\/90,
+#appShell .sidebar .bg-obsidian-850,
+#appShell .sidebar .bg-obsidian-800,
+#appShell .sidebar .acc-toggle {
+  background-color: rgba(18, 20, 28, 0.30) !important;
+}
+body.light-mode #appShell .sidebar .bg-obsidian-950,
+body.light-mode #appShell .sidebar .bg-obsidian-950\/70,
+body.light-mode #appShell .sidebar .bg-obsidian-950\/80,
+body.light-mode #appShell .sidebar .bg-obsidian-950\/90,
+body.light-mode #appShell .sidebar .bg-obsidian-900,
+body.light-mode #appShell .sidebar .bg-obsidian-900\/60,
+body.light-mode #appShell .sidebar .bg-obsidian-900\/90,
+body.light-mode #appShell .sidebar .bg-obsidian-850,
+body.light-mode #appShell .sidebar .bg-obsidian-800,
+body.light-mode #appShell .sidebar .acc-toggle {
+  background-color: rgba(255, 255, 255, 0.34) !important;
+}
+
+#appShell .acrylic-panel,
+#appShell #liveInspector,
+#appShell #terrainCoordsBar,
+#appShell .expand-tab-btn,
+#appShell #terrainBanner,
+#appShell #cmocBanner {
+  background: rgba(16, 18, 24, 0.45) !important;
+}
+body.light-mode #appShell .acrylic-panel,
+body.light-mode #appShell #liveInspector,
+body.light-mode #appShell #terrainCoordsBar,
+body.light-mode #appShell .expand-tab-btn,
+body.light-mode #appShell #terrainBanner,
+body.light-mode #appShell #cmocBanner {
+  background: rgba(255, 255, 255, 0.48) !important;
+}
+
+/* Reubicar controles Leaflet ligeramente por el margen de 8px */
+#terrainMap .leaflet-left,
+#cmocMap .leaflet-left {
+  left: 336px !important;
+}
+body.sidebar-is-collapsed #terrainMap .leaflet-left,
+body.sidebar-is-collapsed #cmocMap .leaflet-left {
+  left: 8px !important;
+}
+#terrainCoordsBar {
+  left: 340px !important;
+}
+body.sidebar-is-collapsed #terrainCoordsBar {
+  left: 12px !important;
+}
+
+/* MÁXIMA PRIORIDAD PARA BOTONES DE ACCIÓN ACTIVOS (.tool-active) */
+#appShell button.tool-active,
+#appShell .sidebar button.tool-active {
+  background-color: rgba(245, 158, 11, 0.32) !important;
+  border: 1.5px solid #fbbf24 !important;
+  color: #fef08a !important;
+  box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.6), 0 0 16px rgba(245, 158, 11, 0.45) !important;
+  font-weight: 700 !important;
+}
+body.light-mode #appShell button.tool-active,
+body.light-mode #appShell .sidebar button.tool-active {
+  background-color: rgba(245, 158, 11, 0.28) !important;
+  border: 1.5px solid #d97706 !important;
+  color: #78350f !important;
+  box-shadow: 0 0 0 1px rgba(217, 119, 6, 0.55), 0 0 14px rgba(245, 158, 11, 0.35) !important;
+  font-weight: 700 !important;
+}

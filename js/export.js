@@ -152,6 +152,9 @@ async function downloadKMZ(filename, foldersXml, includeSplitRelief = false, inc
     if (restrictivo) zip.file('files/relieve_restrictivo.png', await encodeRawRGBAtoPNG(width, height, restrictivo));
     if (impeditivo)  zip.file('files/relieve_impeditivo.png',  await encodeRawRGBAtoPNG(width, height, impeditivo));
   }
+  if (foldersXml.includes('files/suelo_continuo.png') && state.soilRaster?.rgba) {
+    zip.file('files/suelo_continuo.png', await encodeRawRGBAtoPNG(state.soilRaster.width, state.soilRaster.height, state.soilRaster.rgba));
+  }
   if (includeShelterImg && state.shelterRaw && state.shelterRaw.rgba) {
     zip.file('files/abrigos_cmoc.png', await encodeRawRGBAtoPNG(state.shelterRaw.width, state.shelterRaw.height, state.shelterRaw.rgba));
   }
@@ -201,7 +204,18 @@ const kmlVeg = () => !state.vegPolys.length ? '' :
     return `<Placemark><name>${escXml(v.vegType)} (${v.cls})</name><styleUrl>${st}</styleUrl><Polygon><outerBoundaryIs><LinearRing><coordinates>${coordsToKml(v.coords, true)}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>`;
   }).join('')}</Folder>`;
 
-const kmlSoil = () => !state.soilPolys.length ? '' :
+const kmlSoil = () => {
+  let sub = '';
+  if (state.soilRaster) {
+    const b = state.soilRaster.bounds;
+    sub += `<GroundOverlay><name>Naturaleza del Suelo (Continuo OSM+DEM)</name><Icon><href>files/suelo_continuo.png</href></Icon><LatLonBox><north>${b.north}</north><south>${b.south}</south><east>${b.east}</east><west>${b.west}</west></LatLonBox></GroundOverlay>`;
+  }
+  sub += state.soilPolys.map(s =>
+    `<Placemark><name>${escXml(s.soilType)} (${escXml(s.res)}) - ${s.cls}</name><styleUrl>#soilStyle</styleUrl><Polygon><outerBoundaryIs><LinearRing><coordinates>${coordsToKml(s.coords, true)}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>`
+  ).join('');
+  return sub ? `<Folder><name>4. Naturaleza del Suelo</name>${sub}</Folder>` : '';
+};
+const _unusedKmlSoil = () => !state.soilPolys.length ? '' :
   `<Folder><name>4. Naturaleza del Suelo</name>${state.soilPolys.map(s =>
     `<Placemark><name>${escXml(s.soilType)} (${escXml(s.res)}) - ${s.cls}</name><styleUrl>#soilStyle</styleUrl><Polygon><outerBoundaryIs><LinearRing><coordinates>${coordsToKml(s.coords, true)}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>`
   ).join('')}</Folder>`;

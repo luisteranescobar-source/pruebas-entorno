@@ -56,7 +56,7 @@ const state = {
 
   // 4. Naturaleza del Suelo
   soilPolys: [], // [{ id, soilType, res, cls, name, coords }]
-  soilDraft: [], soilDraftLayer: null, soilGroup: null,
+  soilDraft: [], soilDraftLayer: null, soilGroup: null, soilOverlay: null, soilRaster: null,
 
   // 5. Hidrografía
   hydroData: [], // [{ id, name, kind:'river'|'lake', manual, vel, prof, cls, coords }]

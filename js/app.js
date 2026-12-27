@@ -215,7 +215,7 @@ window.onload = function() {
   bindClick('btnFinishSoil', finishSoilPoly);
   document.getElementById('chkShowSoil').addEventListener('change', renderSoilLayers);
   bindClick('btnClearSoil', clearSoil);
-  bindClick('btnExportSoilKMZ', () => state.soilPolys.length ? downloadKMZ(`Naturaleza_Suelo_${dStr()}.kmz`, kmlSoil()) : showToast('Sin zonas de suelo.', 'warn'));
+  bindClick('btnExportSoilKMZ', () => (state.soilPolys.length || state.soilRaster) ? downloadKMZ(`Naturaleza_Suelo_${dStr()}.kmz`, kmlSoil()) : showToast('Sin zonas de suelo.', 'warn'));
 
   // 5. Hidrografía
   bindClick('btnLoadHydro', loadHydroOSM);
