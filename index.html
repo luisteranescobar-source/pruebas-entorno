@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=17" />
+  <link rel="stylesheet" href="css/styles.css?v=17.1" />
 </head>
 <body>
 
@@ -844,7 +844,7 @@
           </div>
           <input id="rngCcmmHour" type="range" min="0" max="23" value="0" class="w-full accent-sky-400 cursor-pointer" />
           <div class="flex justify-between text-[9.5px] font-mono-tac text-slate-500">
-            <span>1800</span><span>2100</span><span>0000</span><span>0300</span><span>0600</span><span>0900</span><span>1200</span><span>1500</span><span>1700</span>
+            <span>0000</span><span>0300</span><span>0600</span><span>0900</span><span>1200</span><span>1500</span><span>1800</span><span>2100</span><span>2300</span>
           </div>
         </div>
 
@@ -863,7 +863,7 @@
             <div id="ccmmTabVis" class="space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2 max-w-[1000px] mx-auto">
                 <div id="visHoverInfo" class="text-[11px] font-mono-tac text-sky-300">
-                  Pasa el cursor sobre cualquier bloque horario (1800–1700) para ver el motivo exacto de la visibilidad.
+                  Pasa el cursor sobre cualquier bloque horario (0000–2300) para ver el motivo exacto de la visibilidad.
                 </div>
                 <div class="flex gap-1.5">
                   <button id="btnExportVisPNG" type="button" class="px-2.5 py-1 rounded text-xs font-semibold cursor-pointer">⬇ PNG</button>
@@ -1314,11 +1314,11 @@
   <div id="toastBox" class="fixed top-16 right-4 z-[6000] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
     <!-- Scripts Modulares -->
-  <script src="js/config.js?v=17"></script>
-  <script src="js/terreno.js?v=17"></script>
-  <script src="js/ccmm.js?v=17"></script>
-  <script src="js/cmoc.js?v=17"></script>
-  <script src="js/export.js?v=17"></script>
-  <script src="js/app.js?v=17"></script>
+  <script src="js/config.js?v=17.1"></script>
+  <script src="js/terreno.js?v=17.1"></script>
+  <script src="js/ccmm.js?v=17.1"></script>
+  <script src="js/cmoc.js?v=17.1"></script>
+  <script src="js/export.js?v=17.1"></script>
+  <script src="js/app.js?v=17.1"></script>
 </body>
 </html>

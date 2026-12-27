@@ -75,7 +75,7 @@ function getHourlySlice24() {
 
   const out = [];
   for (let i = 0; i < 24; i++) {
-    const hr = (18 + i) % 24;
+    const hr = i;
     let rain = state.ccmmData.rain, rainProb = rain > 0.2 ? 45 : 5;
     let cloud = state.ccmmData.cloud, cLow = cloud * 0.5, cMid = cloud * 0.3, cHigh = cloud * 0.2;
     let temp = state.ccmmData.temp, hum = state.ccmmData.hum, vis = state.ccmmData.vis;
@@ -169,6 +169,16 @@ function renderCcmmHourlyStrips() {
         : 'Visibilidad despejada sin niebla prevista';
     }
   }
+
+  // Desplazar suavemente los carruseles para mostrar la hora actual/activa primero
+  [rainEl, cloudEl, fogEl].forEach(strip => {
+    if (!strip) return;
+    const activeCard = strip.querySelector('.active-hr');
+    if (activeCard) {
+      const targetLeft = Math.max(0, activeCard.offsetLeft - 8);
+      strip.scrollLeft = targetLeft;
+    }
+  });
 }
 
 window.jumpCcmmHour = function(idx) {
@@ -452,7 +462,7 @@ function rebuildVisibilityTable() {
   const fogEnd = timeToHourFloat(fogEndStr);
 
   const hoursOrder = [];
-  for (let i = 0; i < 24; i++) hoursOrder.push((18 + i) % 24);
+  for (let i = 0; i < 24; i++) hoursOrder.push(i);
   const inRange = (h, s, e) => s <= e ? (h >= s && h < e) : (h >= s || h < e);
   const hasMoonLight = !phase.startsWith('Luna Nueva');
   const phaseUpper = phase.replace(/\s*\([^)]*\)/, '').toUpperCase();
@@ -831,6 +841,10 @@ function toggleCcmmPlay() {
 function openCcmmDrawer(tab) {
   const dr = document.getElementById('ccmmDrawer');
   const tl = document.getElementById('ccmmTimelineBar');
+  if (!state.sidebarCollapsed && typeof setSidebarCollapsed === 'function') {
+    state.ccmmDrawerCollapsedSidebar = true;
+    setSidebarCollapsed(true);
+  }
   if (dr) dr.classList.remove('hidden');
   if (tl) tl.classList.add('hidden');
   ['ccmmTabVis', 'ccmmTabMatrix'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
@@ -845,6 +859,10 @@ function openCcmmDrawer(tab) {
 function closeCcmmDrawer() {
   document.getElementById('ccmmDrawer')?.classList.add('hidden');
   document.getElementById('ccmmTimelineBar')?.classList.remove('hidden');
+  if (state.ccmmDrawerCollapsedSidebar && typeof setSidebarCollapsed === 'function') {
+    state.ccmmDrawerCollapsedSidebar = false;
+    setSidebarCollapsed(false);
+  }
 }
 
 // =========================================================================
@@ -860,8 +878,18 @@ function buildCcmmDashboardData() {
   const icnm = document.getElementById('tbICNM')?.value || '05:35';
   const fcnv = document.getElementById('tbFCNV')?.value || '18:30';
 
+  const kpis = [
+    { icon: '🌡️', label: 'Temperatura', val: `${Number(d.temp).toFixed(1)}°C`, sub: `Mín ${Number(d.tMin).toFixed(0)}° / Máx ${Number(d.tMax).toFixed(0)}°` },
+    { icon: '💨', label: 'Viento', val: `${Number(d.wind).toFixed(1)} km/h`, sub: `${card} · ${bf.name}` },
+    { icon: '🌧️', label: 'Lluvia 7d', val: `${Number(d.rain7).toFixed(1)} mm`, sub: `Hoy: ${Number(d.rain).toFixed(1)} mm` },
+    { icon: '🌊', label: 'Caudal GloFAS', val: `${Number(d.discharge).toFixed(1)} m³/s`, sub: d.trend },
+    { icon: '👁️', label: 'Visibilidad', val: d.vis >= 1000 ? `${(d.vis/1000).toFixed(1)} km` : `${Math.round(d.vis)} m`, sub: classifyFog(d.vis).label },
+    { icon: '🌙', label: 'Iluminación', val: `${icnm}–${fcnv}`, sub: phase }
+  ];
+
   const cards = [
     {
+      icon: '🪖',
       title: '1. Personal y Salud Operacional',
       status: (d.temp > 34 || d.temp < 4) ? 'DESFAVORABLE' : ((d.temp > 29 || d.hum > 85) ? 'MARGINAL' : 'FAVORABLE'),
       score: (d.temp > 34 || d.temp < 4) ? 35 : ((d.temp > 29 || d.hum > 85) ? 68 : 92),
@@ -873,6 +901,7 @@ function buildCcmmDashboardData() {
           : 'Rango térmico óptimo para operaciones sostenidas a pie y maniobras prolongadas sin sobrecarga fisiológica.')
     },
     {
+      icon: '🎯',
       title: '2. Equipos, Armamento y Balística',
       status: d.wind > 35 ? 'DESFAVORABLE' : (d.rain > 5 || d.hum > 85 ? 'MARGINAL' : 'FAVORABLE'),
       score: d.wind > 35 ? 40 : (d.rain > 5 ? 70 : 90),
@@ -880,6 +909,7 @@ function buildCcmmDashboardData() {
       details: `Vientos de ${d.wind} km/h dirección ${card} ${d.wind > 25 ? 'exigen corrección balística lateral en tiros de mortero, artillería y francotiradores.' : 'permiten tiro preciso con correcciones mínimas.'} Humedad de ${d.hum}% ${d.hum > 80 ? 'acelera corrosión y requiere limpieza frecuente de cerrojos y ópticas.' : 'sin impacto crítico en mantenimiento.'}`
     },
     {
+      icon: '📡',
       title: '3. Comunicaciones y Guerra Electrónica',
       status: (d.cloud > 90 && d.rain > 10) ? 'MARGINAL' : 'FAVORABLE',
       score: (d.cloud > 90 && d.rain > 10) ? 72 : 94,
@@ -887,6 +917,7 @@ function buildCcmmDashboardData() {
       details: `Enlaces VHF/UHF tácticos estables. ${d.rain > 8 ? 'Lluvia intensa puede atenuar enlaces satelitales de alta frecuencia (bandas Ku/Ka) y microondas.' : 'Sin atenuación atmosférica relevante para enlaces satelitales ni radioenlaces.'} Proteger conectores y baterías ante humedad (${d.hum}%).`
     },
     {
+      icon: '🚙',
       title: '4. Transitabilidad y Obstáculos Fluviales',
       status: d.rain7 > 25 ? 'DESFAVORABLE' : (d.rain7 > 8 || d.discharge > 50 ? 'MARGINAL' : 'FAVORABLE'),
       score: d.rain7 > 25 ? 30 : (d.rain7 > 8 ? 65 : 92),
@@ -896,13 +927,15 @@ function buildCcmmDashboardData() {
         : 'Suelo firme apto para desplazamiento a pie, ruedas y orugas. Mantener monitoreo del caudal fluvial en puntos de pasaje.'
     },
     {
-      title: '5. Visibilidad, Óptica y Sensores (NVG / Térmicos)',
+      icon: '🌙',
+      title: '5. Visibilidad, Óptica y Sensores (NVG)',
       status: (d.vis < 2000 || fogOn) ? 'MARGINAL' : 'FAVORABLE',
       score: (d.vis < 2000 || fogOn) ? 60 : 90,
       summary: `Visib. ${d.vis} m · ICNV ${icnm} / FCNV ${fcnv} · ${phase}`,
       details: `Iluminación lunar (${phase}) ${phase.startsWith('Luna Nueva') ? 'muy baja: reduce rendimiento de visores nocturnos pasivos (NVG) y favorece infiltración.' : 'suficiente para empleo eficaz de visores nocturnos (NVG).'}${fogOn ? ' La presencia de neblina degrada la observación visual y atenúa parcialmente sensores infrarrojos/láser.' : ''}`
     },
     {
+      icon: '🚁',
       title: '6. Drones (UAV) y Apoyo Aéreo',
       status: (d.wind > 32 || d.vis < 1500) ? 'DESFAVORABLE' : (d.cloud > 75 || d.wind > 20 ? 'MARGINAL' : 'FAVORABLE'),
       score: (d.wind > 32 || d.vis < 1500) ? 32 : (d.cloud > 75 ? 68 : 92),
@@ -912,6 +945,7 @@ function buildCcmmDashboardData() {
         : 'Condiciones favorables para operaciones de reconocimiento con drones (UAV) y observación aérea.'
     },
     {
+      icon: '💨',
       title: '7. Empleo de Humo y Agentes QBRN',
       status: (d.wind < 5 || d.wind > 30) ? 'MARGINAL' : 'FAVORABLE',
       score: (d.wind < 5 || d.wind > 30) ? 62 : 88,
@@ -919,7 +953,7 @@ function buildCcmmDashboardData() {
       details: `El humo táctico y aerosoles se desplazarán desde el ${card}. ${d.wind > 25 ? 'Viento fuerte dispersa rápidamente las cortinas de humo.' : (d.wind < 6 ? 'Viento muy débil hace que el humo se estanque sobre la posición propia.' : 'Velocidad ideal para mantener cortinas de humo estables y predecibles.')}`
     }
   ];
-  return { date: document.getElementById('tbDate')?.value || dStr(), cards };
+  return { date: document.getElementById('tbDate')?.value || dStr(), kpis, cards };
 }
 
 function openCcmmDashboard() {
@@ -931,13 +965,21 @@ function openCcmmDashboard() {
     DESFAVORABLE: { badge: 'bg-rose-500/20 text-rose-300 border-rose-500/40', bar: '#ef4444' }
   };
   document.getElementById('ccmmDashBody').innerHTML = `
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+      ${data.kpis.map(k => `
+        <div class="bg-obsidian-950/85 border border-slate-800 rounded-xl p-3 flex flex-col gap-0.5">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 flex items-center gap-1.5"><span>${k.icon}</span><span>${k.label}</span></div>
+          <div class="text-sm font-extrabold font-mono-tac text-white">${k.val}</div>
+          <div class="text-[10px] text-sky-300 truncate">${k.sub}</div>
+        </div>`).join('')}
+    </div>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
       ${data.cards.map(c => {
         const st = colMap[c.status];
         return `<div class="bg-obsidian-950/80 border border-slate-800 rounded-xl p-4 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <h4 class="text-xs font-bold text-white">${c.title}</h4>
-            <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${st.badge}">${c.status}</span>
+            <h4 class="text-xs font-bold text-white flex items-center gap-2"><span class="text-base">${c.icon}</span><span>${c.title}</span></h4>
+            <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold shrink-0 ${st.badge}">${c.status}</span>
           </div>
           <div class="text-[11px] font-mono-tac text-sky-300">${c.summary}</div>
           <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
@@ -955,10 +997,13 @@ function exportDashboardHTML() {
   const html = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Dashboard CCMM — ${data.date}</title>
   <style>
     body{margin:0;padding:28px;font-family:'Segoe UI',system-ui,sans-serif;background:#0b1120;color:#e2e8f0;}
-    h1{margin:0 0 6px;font-size:22px;color:#38bdf8;} .sub{color:#94a3b8;font-size:13px;margin-bottom:22px;}
+    h1{margin:0 0 6px;font-size:22px;color:#38bdf8;} .sub{color:#94a3b8;font-size:13px;margin-bottom:18px;}
+    .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px;}
+    .kpi{background:#111827;border:1px solid #1f2937;border-radius:10px;padding:12px;}
+    .kpi-l{font-size:11px;color:#94a3b8;text-transform:uppercase;} .kpi-v{font-size:18px;font-weight:800;font-family:Consolas,monospace;color:#fff;margin:2px 0;} .kpi-s{font-size:11px;color:#7dd3fc;}
     .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;}
     .card{background:#111827;border:1px solid #1f2937;border-radius:12px;padding:16px;animation:fadeUp .5s ease both;}
-    .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+    .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;}
     .badge{padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;}
     .FAVORABLE{background:#064e3b;color:#6ee7b7;} .MARGINAL{background:#78350f;color:#fde68a;} .DESFAVORABLE{background:#7f1d1d;color:#fecaca;}
     .bar-bg{height:6px;background:#1f2937;border-radius:999px;overflow:hidden;margin:8px 0;}
@@ -969,9 +1014,10 @@ function exportDashboardHTML() {
   </style></head><body>
   <h1>DASHBOARD DOCTRINAL DE EFECTOS CCMM — ME 1-132 (PICB)</h1>
   <div class="sub">Día "D": ${data.date} · Generado por Variables de la Misión</div>
+  <div class="kpis">${data.kpis.map(k => `<div class="kpi"><div class="kpi-l">${k.icon} ${k.label}</div><div class="kpi-v">${k.val}</div><div class="kpi-s">${k.sub}</div></div>`).join('')}</div>
   <div class="grid">${data.cards.map(c => {
     const col = c.status === 'FAVORABLE' ? '#10b981' : (c.status === 'MARGINAL' ? '#f59e0b' : '#ef4444');
-    return `<div class="card"><div class="head"><strong>${c.title}</strong><span class="badge ${c.status}">${c.status}</span></div><div class="sum">${c.summary}</div><div class="bar-bg"><div class="bar" style="width:${c.score}%;background:${col}"></div></div><p>${c.details}</p></div>`;
+    return `<div class="card"><div class="head"><strong>${c.icon} ${c.title}</strong><span class="badge ${c.status}">${c.status}</span></div><div class="sum">${c.summary}</div><div class="bar-bg"><div class="bar" style="width:${c.score}%;background:${col}"></div></div><p>${c.details}</p></div>`;
   }).join('')}</div></body></html>`;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
@@ -980,16 +1026,36 @@ function exportDashboardHTML() {
   showToast('Dashboard HTML interactivo descargado.', 'success');
 }
 
+// Exportación PNG 16:9 Horizontal (1920 x 1080) lista para PowerPoint
 function exportDashboardPNG() {
   const data = buildCcmmDashboardData();
-  const W = 1200, H = 940;
+  const W = 1920, H = 1080;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#0b1120'; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 24px Segoe UI, sans-serif';
-  ctx.fillText('DASHBOARD DOCTRINAL DE EFECTOS CCMM — ME 1-132 (PICB)', 36, 48);
-  ctx.fillStyle = '#94a3b8'; ctx.font = '14px Consolas, monospace';
-  ctx.fillText(`Día "D": ${data.date} · Análisis Operacional de Condiciones Meteorológicas`, 36, 72);
+
+  // Fondo panorámico limpio
+  ctx.fillStyle = '#090f1d'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, 102);
+  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 102); ctx.lineTo(W, 102); ctx.stroke();
+
+  ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 34px Segoe UI, sans-serif';
+  ctx.fillText('DASHBOARD DOCTRINAL DE EFECTOS CCMM — ME 1-132 (PICB)', 48, 52);
+  ctx.fillStyle = '#94a3b8'; ctx.font = '18px Consolas, monospace';
+  ctx.fillText(`DÍA "D": ${data.date}  ·  EVALUACIÓN OPERACIONAL PARA PERSONAL, ARMAMENTO, COMUNICACIONES, SENSORES, UAV Y QBRN`, 48, 84);
+
+  // Franja de 6 KPIs superiores
+  const kpiW = (W - 96 - 5 * 18) / 6;
+  data.kpis.forEach((k, i) => {
+    const kx = 48 + i * (kpiW + 18), ky = 122, kh = 106;
+    ctx.fillStyle = '#111827'; ctx.fillRect(kx, ky, kpiW, kh);
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.strokeRect(kx, ky, kpiW, kh);
+    ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 14px Segoe UI, sans-serif';
+    ctx.fillText(`${k.icon} ${k.label.toUpperCase()}`, kx + 16, ky + 28);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 26px Consolas, monospace';
+    ctx.fillText(k.val, kx + 16, ky + 64);
+    ctx.fillStyle = '#7dd3fc'; ctx.font = '14px Segoe UI, sans-serif';
+    ctx.fillText(k.sub.slice(0, 26), kx + 16, ky + 90);
+  });
 
   const wrap = (text, maxW) => {
     const words = text.split(' '), lines = []; let cur = '';
@@ -1001,31 +1067,40 @@ function exportDashboardPNG() {
     return lines;
   };
 
-  data.cards.forEach((card, i) => {
-    const colIdx = i % 2, rowIdx = Math.floor(i / 2);
-    const x = 36 + colIdx * 572, y = 100 + rowIdx * 204, w = 552, h = 186;
+  // Fila 1: 4 tarjetas | Fila 2: 3 tarjetas (distribución panorámica 16:9)
+  const drawCard = (card, x, y, w, h) => {
     ctx.fillStyle = '#111827'; ctx.fillRect(x, y, w, h);
     ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.strokeRect(x, y, w, h);
 
     const stCol = card.status === 'FAVORABLE' ? '#10b981' : (card.status === 'MARGINAL' ? '#f59e0b' : '#ef4444');
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 15px Segoe UI, sans-serif';
-    ctx.fillText(card.title, x + 16, y + 28);
-    ctx.fillStyle = stCol; ctx.font = 'bold 12px Consolas, monospace';
-    ctx.fillText(card.status, x + w - 110, y + 28);
+    ctx.fillStyle = stCol; ctx.fillRect(x, y, w, 5);
 
-    ctx.fillStyle = '#7dd3fc'; ctx.font = '12px Consolas, monospace';
-    ctx.fillText(card.summary, x + 16, y + 52);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 19px Segoe UI, sans-serif';
+    ctx.fillText(`${card.icon} ${card.title}`, x + 18, y + 38);
 
-    ctx.fillStyle = '#1e293b'; ctx.fillRect(x + 16, y + 64, w - 32, 6);
-    ctx.fillStyle = stCol; ctx.fillRect(x + 16, y + 64, (w - 32) * (card.score / 100), 6);
+    ctx.fillStyle = stCol; ctx.font = 'bold 14px Consolas, monospace';
+    ctx.fillText(card.status, x + w - 125, y + 38);
 
-    ctx.fillStyle = '#cbd5e1'; ctx.font = '13px Segoe UI, sans-serif';
-    wrap(card.details, w - 32).slice(0, 4).forEach((ln, li) => ctx.fillText(ln, x + 16, y + 94 + li * 20));
-  });
+    ctx.fillStyle = '#7dd3fc'; ctx.font = '14px Consolas, monospace';
+    ctx.fillText(card.summary.slice(0, 56), x + 18, y + 68);
+
+    ctx.fillStyle = '#1e293b'; ctx.fillRect(x + 18, y + 84, w - 36, 8);
+    ctx.fillStyle = stCol; ctx.fillRect(x + 18, y + 84, (w - 36) * (card.score / 100), 8);
+
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '16px Segoe UI, sans-serif';
+    wrap(card.details, w - 36).slice(0, 8).forEach((ln, li) => ctx.fillText(ln, x + 18, y + 124 + li * 25));
+  };
+
+  const gap = 22;
+  const r1W = (W - 96 - 3 * gap) / 4;
+  for (let i = 0; i < 4; i++) drawCard(data.cards[i], 48 + i * (r1W + gap), 252, r1W, 386);
+
+  const r2W = (W - 96 - 2 * gap) / 3;
+  for (let i = 0; i < 3; i++) drawCard(data.cards[4 + i], 48 + i * (r2W + gap), 662, r2W, 376);
 
   const a = document.createElement('a');
   a.href = c.toDataURL('image/png');
-  a.download = `Dashboard_CCMM_${data.date}.png`;
+  a.download = `Dashboard_CCMM_16x9_${data.date}.png`;
   a.click();
-  showToast('Dashboard PNG descargado.', 'success');
+  showToast('Dashboard PNG 16:9 (1920×1080) descargado para PowerPoint.', 'success');
 }

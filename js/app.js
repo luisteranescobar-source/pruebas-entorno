@@ -68,7 +68,7 @@ function switchTab(tab) {
   document.getElementById('btnTopKMZ').textContent = tab === 'coc' ? 'KMZ CMOC' : (tab === 'ccmm' ? 'KMZ CCMM' : 'KMZ Terreno');
   if (tab !== 'ccmm' && typeof stopWindAnimation === 'function') stopWindAnimation();
   if (tab === 'terreno') refreshMapSize(state.terrainMap);
-  if (tab === 'ccmm') setTimeout(() => { initCCMMMap(); refreshMapSize(state.ccmmMap); applyCcmmTimelineHour(state.ccmmHourIdx); startWindAnimation(); }, 100);
+  if (tab === 'ccmm') setTimeout(() => { initCCMMMap(); refreshMapSize(state.ccmmMap); const rng = document.getElementById('rngCcmmHour'); if (rng) rng.value = state.ccmmHourIdx; applyCcmmTimelineHour(state.ccmmHourIdx); startWindAnimation(); }, 100);
   if (tab === 'coc') setTimeout(() => { initCMOCMap(); syncCMOCBaseObstacles(); refreshMapSize(state.cmocMap); }, 100);
 }
 

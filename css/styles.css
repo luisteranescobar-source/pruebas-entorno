@@ -1279,3 +1279,14 @@ body.light-mode .ccmm-hour-card {
 #ccmmDrawer {
   max-height: 54vh !important;
 }
+
+/* =========================================================================
+   V17.1: DRAWER CCMM SIN SOLAPAMIENTO (Z-INDEX 1650 + ALTO COMODO)
+   ========================================================================= */
+#ccmmDrawer {
+  z-index: 1650 !important;
+  max-height: 72vh !important;
+}
+#ccmmDrawerBody {
+  padding: 14px 20px !important;
+}

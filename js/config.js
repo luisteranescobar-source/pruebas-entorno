@@ -93,7 +93,8 @@ const state = {
   ccmmLayers: null,
   ccmmSourceMode: 'real', // 'real' | 'academic'
   ccmmHourly: null,
-  ccmmHourIdx: 0, // 0..23 -> 1800..1700
+  ccmmHourIdx: new Date().getHours(), // 0..23 -> 0000..2300
+  ccmmDrawerCollapsedSidebar: false,
   ccmmPlaying: false,
   ccmmPlayTimer: null,
   ccmmWindAnimId: null,
