@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VARIABLES DE LA MISIÓN — Desktop GIS · ME 1-132</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Segoe UI', '-apple-system', 'BlinkMacSystemFont', 'Inter', 'Roboto', 'sans-serif'],
+            mono: ['Cascadia Mono', 'Consolas', 'JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: { 950: '#05080f', 900: '#090e1a', 850: '#0d1424', 800: '#121b2f', 750: '#18243d' }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Leaflet 1.9.4 -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- proj4js (WGS84 <-> UTM) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.11.0/proj4.js"></script>
+  <!-- JSZip (KMZ) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- jsPDF (PDF Ejecutivo) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <!-- Tipografía Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- ======================================================================= -->
+  <!-- PORTADA DE INICIO (ESTILO ENTERPRISE DEFENSE / GIS)                     -->
+  <!-- ======================================================================= -->
+  <div id="landingScreen" class="fixed inset-0 z-[5000] bg-tactical-grid flex items-center justify-center p-4 overflow-y-auto">
+    <div class="max-w-4xl w-full bg-obsidian-900/90 backdrop-blur-xl border border-slate-700/60 rounded-2xl p-7 sm:p-10 shadow-[0_30px_90px_rgba(0,0,0,0.75)] space-y-7 my-auto">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5 border-b border-slate-800/80 pb-6">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] font-mono-tac font-semibold tracking-wider">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            PLATAFORMA GIS TÁCTICA · ME 1-132 (PICB) · ME 30-32
+          </div>
+          <h1 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+            VARIABLES DE LA MISIÓN
+          </h1>
+          <p class="text-slate-400 text-sm max-w-xl leading-relaxed">
+            Entorno geoespacial integrado para el análisis del <span class="text-slate-200 font-medium">Terreno</span>, evaluación de <span class="text-slate-200 font-medium">Condiciones Meteorológicas (CCMM)</span> y generación del <span class="text-slate-200 font-medium">Calco Modificado de Obstáculos Combinados (COC/CMOC)</span>.
+          </p>
+        </div>
+        <div class="shrink-0">
+          <button id="btnStartApp" type="button"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm tracking-wide shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+            <span>Iniciar Plataforma</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 Tarjetas de Módulos -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-obsidian-950/75 border border-slate-800/90 hover:border-emerald-500/40 rounded-xl p-5 space-y-2.5 transition">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-mono-tac font-bold text-emerald-400 uppercase tracking-wider">Módulo 01</span>
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+          </div>
+          <h2 class="text-white font-semibold text-sm">Estudio de Terreno</h2>
+          <p class="text-slate-400 text-xs leading-relaxed">
+            AO georreferenciado (UTM/WGS84), motor de pendientes DEM (Horn), vegetación manual, vías tácticas e hidrografía. Exportación KMZ por capas y agrupada.
+          </p>
+        </div>
+
+        <div class="bg-obsidian-950/75 border border-slate-800/90 hover:border-sky-500/40 rounded-xl p-5 space-y-2.5 transition">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-mono-tac font-bold text-sky-400 uppercase tracking-wider">Módulo 02</span>
+            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+          </div>
+          <h2 class="text-white font-semibold text-sm">CCMM y Visibilidad</h2>
+          <p class="text-slate-400 text-xs leading-relaxed">
+            Telemetría meteorológica (Open-Meteo) y caudal fluvial (GloFAS), Datos del Tema Base editables, Tabla de Visibilidad 24h (PNG/SVG) y Matriz Semáforo.
+          </p>
+        </div>
+
+        <div class="bg-obsidian-950/75 border border-slate-800/90 hover:border-amber-500/40 rounded-xl p-5 space-y-2.5 transition">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-mono-tac font-bold text-amber-400 uppercase tracking-wider">Módulo 03</span>
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </div>
+          <h2 class="text-white font-semibold text-sm">COC / CMOC</h2>
+          <p class="text-slate-400 text-xs leading-relaxed">
+            Corredores de Movilidad dinámicos y DDAA, cotas dominantes, Campos de Tiro con Zonas de Muerte automáticas, Cubiertas/Abrigos y Puntos Críticos.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-tac text-slate-500 pt-3 border-t border-slate-800/70">
+        <span>CAPAS: ESRI IMAGERY · ESRI TOPO · OPENTOPOMAP · IGN PERÚ / IDEP</span>
+        <span>EXPORTACIÓN: .JSON · .KMZ (GOOGLE EARTH) · PDF EJECUTIVO</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- APLICACIÓN PRINCIPAL (#appShell)                                        -->
+  <!-- ======================================================================= -->
+  <div id="appShell">
+
+    <!-- BARRA SUPERIOR (#topBar) -->
+    <header id="topBar">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="btnToggleSidebar" type="button" title="Mostrar u ocultar panel"
+          class="md:hidden px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <span>Panel</span>
+        </button>
+
+        <button id="btnGoLanding" type="button" title="Volver a portada"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-transparent hover:bg-slate-800/80 border border-slate-700/70 text-slate-300 hover:text-white text-xs font-medium cursor-pointer shrink-0 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          <span class="hidden sm:inline">Inicio</span>
+        </button>
+
+        <div class="hidden lg:flex items-center gap-2.5 pl-1">
+          <div class="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center text-emerald-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          </div>
+          <div class="leading-tight">
+            <div class="text-xs font-bold text-white tracking-wide">VARIABLES DE LA MISIÓN</div>
+            <div class="text-[10px] font-mono-tac text-emerald-400/90">ME 1-132 · ME 30-32</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navegación Segmentada -->
+      <nav class="flex items-center bg-obsidian-950 border border-slate-800 rounded-lg p-1 gap-1 shrink-0">
+        <button type="button" data-tab="terreno" class="tab-btn px-3 py-1.5 rounded-md text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 cursor-pointer transition">
+          1. Terreno
+        </button>
+        <button type="button" data-tab="ccmm" class="tab-btn px-3 py-1.5 rounded-md text-xs font-semibold text-slate-400 hover:text-white border border-transparent cursor-pointer transition">
+          2. CCMM
+        </button>
+        <button type="button" data-tab="coc" class="tab-btn px-3 py-1.5 rounded-md text-xs font-semibold text-slate-400 hover:text-white border border-transparent cursor-pointer transition">
+          3. COC / CMOC
+        </button>
+      </nav>
+
+      <!-- Acciones Globales -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnSaveProject" type="button" title="Guardar proyecto (.json)"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-200 text-xs font-medium cursor-pointer transition">
+          <svg class="w-3.5 h-3.5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+          <span class="hidden sm:inline">Guardar</span>
+        </button>
+        <button id="btnLoadProject" type="button" title="Cargar proyecto (.json)"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-200 text-xs font-medium cursor-pointer transition">
+          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          <span class="hidden sm:inline">Cargar</span>
+        </button>
+        <input id="inputLoadProject" type="file" accept=".json" class="hidden" />
+        <a href="https://www.idep.gob.pe/geovisor/" target="_blank" rel="noopener noreferrer"
+          class="hidden xl:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800/60 hover:bg-slate-700 border border-slate-700/70 text-sky-300 text-xs font-medium transition">
+          IDEP 3D ↗
+        </a>
+        <button id="btnTopKMZ" type="button"
+          class="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-semibold cursor-pointer transition">
+          KMZ Terreno
+        </button>
+        <button id="btnExportPDF" type="button"
+          class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-semibold cursor-pointer transition">
+          PDF
+        </button>
+        <button id="btnToggleTheme" type="button" title="Cambiar Modo Claro / Oscuro"
+          class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-amber-300 text-xs font-bold cursor-pointer transition">
+          ☀
+        </button>
+        <button id="btnPresentationMode" type="button" title="Modo Exposición (Pantalla Completa)"
+          class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-semibold cursor-pointer transition">
+          ⛶
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- INTERFAZ 1: TERRENO                                                   -->
+    <!-- ===================================================================== -->
+    <section id="viewTerreno" class="tab-view">
+            <aside id="terrainSidebar" class="sidebar">
+        <div class="px-3 py-2 bg-obsidian-950/90 border-b border-slate-800 flex items-center justify-between gap-1.5 shrink-0">
+          <span class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">Terreno · ME 1-132</span>
+          <div class="flex items-center gap-1.5">
+            <button id="btnEraseTerrain" type="button" title="Borrador: clic en cualquier elemento del mapa para eliminarlo"
+              class="px-2 py-1 rounded-md bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-[11px] font-semibold cursor-pointer transition">
+              ⌫
+            </button>
+            <button id="btnCollapseTerrain" type="button" title="Contraer panel lateral"
+              class="hidden md:inline-flex items-center px-2 py-1 rounded-md bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-300 text-[11px] font-bold cursor-pointer transition">
+              ◀
+            </button>
+          </div>
+        </div>
+        <div class="p-3 space-y-2.5">
+
+          <!-- 1. ÁREA DE OPERACIONES (AO) -->
+          <div class="bg-obsidian-850 border border-slate-800/90 rounded-xl overflow-hidden">
+            <button type="button" data-acc="accAO" class="acc-toggle w-full px-3.5 py-2.5 flex items-center justify-between text-left bg-obsidian-900/60 hover:bg-obsidian-800/80 cursor-pointer transition">
+              <span class="text-[11px] font-bold tracking-wider uppercase text-slate-200 flex items-center gap-2">
+                1. Área de Operaciones (AO)
+              </span>
+              <span id="badgeAO" class="text-[10px] font-mono-tac px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-300">0 pts</span>
+            </button>
+            <div id="accAO" class="hidden p-3 space-y-2.5 border-t border-slate-800/80">
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="btnDrawAO" type="button" class="py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-semibold cursor-pointer transition">
+                  Trazar (Puntos)
+                </button>
+                <button id="btnDrawAOFreehand" type="button" class="py-2 rounded-lg bg-teal-500/15 hover:bg-teal-500/25 border border-teal-500/40 text-teal-300 text-xs font-semibold cursor-pointer transition">
+                  Trazado Libre
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="btnLoadSampleAO" type="button" class="py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-slate-200 text-xs font-medium cursor-pointer transition">
+                  AO de Prueba
+                </button>
+                <button id="btnClearAO" type="button" class="py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-medium cursor-pointer transition">
+                  Limpiar AO
+                </button>
+              </div>
+
+              <!-- Selector de formato georreferenciado (Lat/Lon predeterminado) -->
+              <div class="flex items-center gap-1.5">
+                <select id="selCoordFormat" class="flex-1 bg-obsidian-950 border border-slate-700/80 rounded-lg px-2 py-1.5 text-xs text-emerald-300 font-semibold">
+                  <option value="dd" selected>Lat / Lon (Decimal)</option>
+                  <option value="gms">Grados / Min / Seg (GMS)</option>
+                  <option value="utm">UTM (WGS84)</option>
+                  <option value="mgrs">MGRS (Cuadrícula Militar)</option>
+                </select>
+                <button id="btnAddPointManual" type="button" class="px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 rounded-lg text-xs font-bold cursor-pointer shrink-0">+ Punto</button>
+              </div>
+
+              <!-- Inputs Lat/Lon Decimal (Default) -->
+              <div id="inputsDD" class="grid grid-cols-2 gap-1.5">
+                <input id="inLat" type="number" step="0.0001" value="-11.9430" class="bg-obsidian-950 border border-slate-700/80 rounded-lg px-2 py-1.5 text-xs font-mono-tac text-white" placeholder="Latitud" />
+                <input id="inLng" type="number" step="0.0001" value="-76.6970" class="bg-obsidian-950 border border-slate-700/80 rounded-lg px-2 py-1.5 text-xs font-mono-tac text-white" placeholder="Longitud" />
+              </div>
+
+              <!-- Inputs GMS -->
+              <div id="inputsGMS" class="hidden space-y-1.5">
+                <div class="grid grid-cols-4 gap-1">
+                  <input id="inGmsLatD" type="number" value="11" class="bg-obsidian-950 border border-slate-700/80 rounded px-1.5 py-1 text-[11px] font-mono-tac text-white" placeholder="G°" />
+                  <input id="inGmsLatM" type="number" value="56" class="bg-obsidian-950 border border-slate-700/80 rounded px-1.5 py-1 text-[11px] font-mono-tac text-white" placeholder="M'" />
+                  <input id="inGmsLatS" type="number" value="34.8" class="bg-obsidian-950 border border-slate-700/80 rounded px-1.5 py-1 text-[11px] font-mono-tac text-white" placeholder='S"' />
+                  <select id="inGmsLatH" class="bg-obsidian-950 border border-slate-700/80 rounded px-1 py-1 text-[11px] text-white"><option value="S" selected>S</option><option value="N">N</option></select>
+                </div>
+                <div class="grid grid-cols-4 gap-1">
+                  <input id="inGmsLngD" type="number" value="76" class="bg-obsidian-950 border border-slate-700/80 rounded px-1.5 py-1 text-[11px] font-mono-tac text-white" placeholder="G°" />
+                  <input id="inGmsLngM" type="number" value="41" class="bg-obsidian-950 border border-slate-700/80 rounded px-1.5 py-1 text-[11px] font-mono-tac text-white" placeholder="M'" />
+                  <input id="inGmsLngS" type="number" value="49.2" class="bg-obsidian-950 border border-slate-700/80 rounded px-1.5 py-1 text-[11px] font-mono-tac text-white" placeholder='S"' />
+                  <select id="inGmsLngH" class="bg-obsidian-950 border border-slate-700/80 rounded px-1 py-1 text-[11px] text-white"><option value="W" selected>W</option><option value="E">E</option></select>
+                </div>
+              </div>
+
+              <!-- Inputs UTM -->
+              <div id="inputsUTM" class="hidden space-y-1.5">
+                <div class="grid grid-cols-2 gap-1.5">
+                  <input id="inUtmZone" type="number" value="18" min="1" max="60" class="bg-obsidian-950 border border-slate-700/80 rounded-lg px-2 py-1.5 text-xs font-mono-tac text-white" placeholder="Zona" />
+                  <select id="inUtmHemi" class="bg-obsidian-950 border border-slate-700/80 rounded-lg px-2 py-1.5 text-xs text-white"><option value="S" selected>Sur (S)</option><option value="N">Norte (N)</option></select>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <input id="inUtmE" type="number" value="315200" class="bg-obsidian-950 border border-slate-700/80 rounded-lg px-2 py-1.5 text-xs font-mono-tac text-white" placeholder="Este (m)" />
+                  <input id="inUtmN" type="number" value="8681200" class="bg-obsidian-950 border border-slate-700/80 rounded-lg px-2 py-1.5 text-xs font-mono-tac text-white" placeholder="Norte (m)" />
+                </div>
+              </div>
+
+              <!-- Inputs MGRS -->
+              <div id="inputsMGRS" class="hidden">
+                <input id="inMGRS" type="text" value="18L TM 15200 81200" class="w-full bg-obsidian-950 border border-slate-700/80 rounded-lg px-2 py-1.5 text-xs font-mono-tac text-white" placeholder="Ej: 18L TM 15200 81200" />
+              </div>
+
+              <div id="aoVertexList" class="max-h-24 overflow-y-auto space-y-1 bg-obsidian-950/70 border border-slate-800/80 rounded-lg p-1.5 text-[11px] font-mono-tac text-slate-400">
+                <div class="text-center italic py-1 text-slate-500">Haz clic en el mapa o ingresa coordenadas</div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 bg-obsidian-950/80 border border-slate-800/80 rounded-lg p-2 text-xs">
+                <div><div class="text-[10px] uppercase text-slate-500">Área Total</div><div id="aoAreaVal" class="font-mono-tac font-bold text-emerald-400">0.00 km²</div></div>
+                <div><div class="text-[10px] uppercase text-slate-500">Perímetro</div><div id="aoPerimVal" class="font-mono-tac font-bold text-sky-400">0.00 km</div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. RELIEVE (ME 1-132) -->
+          <div class="bg-obsidian-850 border border-slate-800/90 rounded-xl overflow-hidden">
+            <button type="button" data-acc="accRelieve" class="acc-toggle w-full px-3.5 py-2.5 flex items-center justify-between text-left bg-obsidian-900/60 hover:bg-obsidian-800/80 cursor-pointer transition">
+              <span class="text-[11px] font-bold tracking-wider uppercase text-slate-200 flex items-center gap-2">
+                2. Relieve (ME 1-132)
+              </span>
+              <span id="badgeRelieve" class="text-[10px] font-mono-tac px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-300">Sin DEM</span>
+            </button>
+            <div id="accRelieve" class="hidden p-3 space-y-2.5 border-t border-slate-800/80">
+              <button id="btnAnalyzeDEM" type="button" class="w-full py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold tracking-wide cursor-pointer shadow-md shadow-emerald-500/15 transition">
+                Analizar Relieve (DEM)
+              </button>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-force="pie" class="force-btn py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 border border-emerald-500/50 text-emerald-300 cursor-pointer">A Pie</button>
+                <button type="button" data-force="ruedas" class="force-btn py-1.5 rounded-lg text-xs font-semibold bg-obsidian-950 border border-slate-800 text-slate-400 cursor-pointer">Ruedas</button>
+                <button type="button" data-force="orugas" class="force-btn py-1.5 rounded-lg text-xs font-semibold bg-obsidian-950 border border-slate-800 text-slate-400 cursor-pointer">Orugas</button>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+                <label class="flex items-center gap-1.5 bg-obsidian-950 border border-slate-800 rounded-lg px-2 py-1.5 cursor-pointer"><input id="chkAdec" type="checkbox" checked class="accent-emerald-500" /> <span class="text-emerald-400">Adec.</span></label>
+                <label class="flex items-center gap-1.5 bg-obsidian-950 border border-slate-800 rounded-lg px-2 py-1.5 cursor-pointer"><input id="chkRestr" type="checkbox" checked class="accent-amber-500" /> <span class="text-amber-400">Restr.</span></label>
+                <label class="flex items-center gap-1.5 bg-obsidian-950 border border-slate-800 rounded-lg px-2 py-1.5 cursor-pointer"><input id="chkImped" type="checkbox" checked class="accent-rose-500" /> <span class="text-rose-400">Imped.</span></label>
+              </div>
+              <div class="grid grid-cols-2 gap-2 items-center">
+                <select id="selReliefStyle" class="bg-obsidian-950 border border-slate-700/80 rounded-lg px-2 py-1.5 text-xs text-white">
+                  <option value="hatch" selected>Achurado Fino</option>
+                  <option value="solid">Color Sólido</option>
+                </select>
+                <div class="space-y-0.5">
+                  <div class="flex justify-between text-[10px] text-slate-400"><span>Opacidad</span><span id="lblOpacity" class="font-mono-tac">75%</span></div>
+                  <input id="rngOpacity" type="range" min="15" max="100" value="75" class="w-full accent-emerald-400" />
+                </div>
+              </div>
+              <div id="statsSection" class="hidden space-y-2 bg-obsidian-950/90 border border-slate-800 rounded-lg p-2.5 text-xs">
+                <div class="grid grid-cols-2 gap-2 border-b border-slate-800 pb-2">
+                  <div><div class="text-[10px] text-slate-500">Cota Mín / Máx</div><div id="statElev" class="font-mono-tac font-bold text-white">-- / -- m</div></div>
+                  <div><div class="text-[10px] text-slate-500">Pend. Med / Máx</div><div id="statSlope" class="font-mono-tac font-bold text-amber-300">--% / --%</div></div>
+                </div>
+                <div class="space-y-1 text-[11px] font-mono-tac">
+                  <div class="flex justify-between text-emerald-400"><span>Adecuado</span><span id="statAdec">0%</span></div>
+                  <div class="flex justify-between text-amber-400"><span>Restrictivo</span><span id="statRestr">0%</span></div>
+                  <div class="flex justify-between text-rose-400"><span>Impeditivo</span><span id="statImped">0%</span></div>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button id="btnOpenMEModal" type="button" class="py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-slate-200 text-[11px] font-medium cursor-pointer">Tabla ME</button>
+                <button id="btnClearRelief" type="button" class="py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-[11px] font-medium cursor-pointer">Limpiar</button>
+                <button id="btnExportReliefKMZ" type="button" class="py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-[11px] font-semibold cursor-pointer">KMZ (3 Capas)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. VEGETACIÓN -->
+          <div class="bg-obsidian-850 border border-slate-800/90 rounded-xl overflow-hidden">
+            <button type="button" data-acc="accVeg" class="acc-toggle w-full px-3.5 py-2.5 flex items-center justify-between text-left bg-obsidian-900/60 hover:bg-obsidian-800/80 cursor-pointer transition">
+              <span class="text-[11px] font-bold tracking-wider uppercase text-slate-200 flex items-center gap-2">
+                3. Vegetación
+              </span>
+              <span id="badgeVeg" class="text-[10px] font-mono-tac px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-300">0 zonas</span>
+            </button>
+            <div id="accVeg" class="hidden p-3 space-y-2 border-t border-slate-800/80">
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="btnLoadVegOSM" type="button" class="py-1.5 rounded-lg bg-lime-500/20 hover:bg-lime-500/30 border border-lime-500/45 text-lime-300 text-[11px] font-bold cursor-pointer">Detectar (OSM)</button>
+                <button id="btnDetectVegSat" type="button" class="py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/45 text-emerald-300 text-[11px] font-bold cursor-pointer">Detectar por Satélite</button>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <select id="selVegKind" class="bg-obsidian-950 border border-slate-700/80 rounded-lg px-2 py-1 text-[11px] text-white">
+                  <option value="Árboles / Bosque">Árboles / Bosque</option>
+                  <option value="Arbustos / Matorral">Arbustos / Matorral</option>
+                  <option value="Pastizales">Pastizales</option>
+                  <option value="Cultivos">Cultivos</option>
+                </select>
+                <select id="selVegClass" class="bg-obsidian-950 border border-slate-700/80 rounded-lg px-2 py-1 text-[11px] text-white">
+                  <option value="impeditivo">Impeditivo</option>
+                  <option value="restrictivo" selected>Restrictivo</option>
+                  <option value="adecuado">Adecuado</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="btnDrawVeg" type="button" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium cursor-pointer">Trazar Manual</button>
+                <button id="btnFinishVeg" type="button" class="py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold cursor-pointer">Finalizar</button>
+              </div>
+              <div class="flex items-center justify-between text-xs pt-1">
+                <label class="flex items-center gap-1.5 cursor-pointer text-slate-300"><input id="chkShowVeg" type="checkbox" checked class="accent-lime-400" /> Mostrar en mapa</label>
+                <button id="btnClearVeg" type="button" class="text-rose-400 hover:text-rose-300 font-medium cursor-pointer">Limpiar</button>
+              </div>
+              <div id="vegList" class="max-h-28 overflow-y-auto space-y-1 bg-obsidian-950/70 border border-slate-800/80 rounded-lg p-1.5 text-[10.5px] text-slate-300"><div class="text-center italic py-1 text-slate-500">Sin áreas de vegetación</div></div>
+              <button id="btnExportVegKMZ" type="button" class="w-full py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-semibold cursor-pointer">Exportar Vegetación (KMZ)</button>
+            </div>
+          </div>
+
+          <!-- 4. NATURALEZA DEL SUELO -->
+          <div class="bg-obsidian-850 border border-slate-800/90 rounded-xl overflow-hidden">
+            <button type="button" data-acc="accSoil" class="acc-toggle w-full px-3.5 py-2.5 flex items-center justify-between text-left bg-obsidian-900/60 hover:bg-obsidian-800/80 cursor-pointer transition">
+              <span class="text-[11px] font-bold tracking-wider uppercase text-slate-200 flex items-center gap-2">
+                4. Naturaleza del Suelo
+              </span>
+              <span id="badgeSoil" class="text-[10px] font-mono-tac px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-300">0 zonas</span>
+            </button>
+            <div id="accSoil" class="hidden p-3 space-y-2 border-t border-slate-800/80">
+              <button id="btnLoadSoilAuto" type="button" class="w-full py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/45 text-amber-300 text-xs font-bold cursor-pointer">Estimar Suelo (SoilGrids)</button>
+              <div class="grid grid-cols-2 gap-1.5">
+                <select id="selSoilType" class="bg-obsidian-950 border border-slate-700/80 rounded-lg px-2 py-1 text-[11px] text-white">
+                  <option value="Rocoso">Rocoso (7-50 Kg/cm²)</option>
+                  <option value="Pedregoso">Pedregoso (5-7)</option>
+                  <option value="Arenoso (grueso)">Arenoso grueso (4-5)</option>
+                  <option value="Arenoso (fino)">Arenoso fino (2-3)</option>
+                  <option value="Arcilloso con arena" selected>Arcilloso c/arena (2-3)</option>
+                  <option value="Arcilloso compacto">Arcilloso compacto (2-3)</option>
+                  <option value="Arcilloso húmedo">Arcilloso húmedo (0.5-1)</option>
+                  <option value="Lama">Lama (0.5-1)</option>
+                  <option value="Pantanoso">Pantanoso (&lt;0.5)</option>
+                </select>
+                <select id="selSoilClass" class="bg-obsidian-950 border border-slate-700/80 rounded-lg px-2 py-1 text-[11px] text-white">
+                  <option value="impeditivo">Impeditivo</option>
+                  <option value="restrictivo" selected>Restrictivo</option>
+                  <option value="adecuado">Adecuado</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="btnDrawSoil" type="button" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium cursor-pointer">Trazar Manual</button>
+                <button id="btnFinishSoil" type="button" class="py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold cursor-pointer">Finalizar</button>
+              </div>
+              <div class="flex items-center justify-between text-xs pt-1">
+                <label class="flex items-center gap-1.5 cursor-pointer text-slate-300"><input id="chkShowSoil" type="checkbox" checked class="accent-amber-500" /> Mostrar en mapa</label>
+                <button id="btnClearSoil" type="button" class="text-rose-400 hover:text-rose-300 font-medium cursor-pointer">Limpiar</button>
+              </div>
+              <div id="soilList" class="max-h-28 overflow-y-auto space-y-1 bg-obsidian-950/70 border border-slate-800/80 rounded-lg p-1.5 text-[10.5px] text-slate-300"><div class="text-center italic py-1 text-slate-500">Sin zonas de suelo</div></div>
+              <button id="btnExportSoilKMZ" type="button" class="w-full py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-semibold cursor-pointer">Exportar Suelo (KMZ)</button>
+            </div>
+          </div>
+
+          <!-- 5. HIDROGRAFÍA -->
+          <div class="bg-obsidian-850 border border-slate-800/90 rounded-xl overflow-hidden">
+            <button type="button" data-acc="accHydro" class="acc-toggle w-full px-3.5 py-2.5 flex items-center justify-between text-left bg-obsidian-900/60 hover:bg-obsidian-800/80 cursor-pointer transition">
+              <span class="text-[11px] font-bold tracking-wider uppercase text-slate-200 flex items-center gap-2">
+                5. Hidrografía [V | P]
+              </span>
+              <span id="badgeHydro" class="text-[10px] font-mono-tac px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-300">0 elem</span>
+            </button>
+            <div id="accHydro" class="hidden p-3 space-y-2 border-t border-slate-800/80">
+              <button id="btnLoadHydro" type="button" class="w-full py-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/45 text-cyan-300 text-xs font-bold cursor-pointer">Cargar Ríos y Lagos (OSM + V/P)</button>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="btnDrawHydro" type="button" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium cursor-pointer">Trazar Cauce Manual</button>
+                <button id="btnFinishHydro" type="button" class="py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold cursor-pointer">Finalizar</button>
+              </div>
+              <div class="flex items-center justify-between text-xs pt-1">
+                <label class="flex items-center gap-1.5 cursor-pointer text-slate-300"><input id="chkShowHydro" type="checkbox" checked class="accent-cyan-400" /> Mostrar en mapa</label>
+                <button id="btnClearHydro" type="button" class="text-rose-400 hover:text-rose-300 font-medium cursor-pointer">Limpiar</button>
+              </div>
+              <div id="hydroList" class="max-h-28 overflow-y-auto space-y-1 bg-obsidian-950/70 border border-slate-800/80 rounded-lg p-1.5 text-[10.5px] text-slate-300"><div class="text-center italic py-1 text-slate-500">Sin ríos ni lagos</div></div>
+              <button id="btnExportHydroKMZ" type="button" class="w-full py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-semibold cursor-pointer">Exportar Hidrografía (KMZ)</button>
+            </div>
+          </div>
+
+          <!-- 6. OBRAS DE ARTE -->
+          <div class="bg-obsidian-850 border border-slate-800/90 rounded-xl overflow-hidden">
+            <button type="button" data-acc="accObras" class="acc-toggle w-full px-3.5 py-2.5 flex items-center justify-between text-left bg-obsidian-900/60 hover:bg-obsidian-800/80 cursor-pointer transition">
+              <span class="text-[11px] font-bold tracking-wider uppercase text-slate-200 flex items-center gap-2">
+                6. Obras de Arte
+              </span>
+              <span id="badgeObras" class="text-[10px] font-mono-tac px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-300">0 obras</span>
+            </button>
+            <div id="accObras" class="hidden p-3 space-y-2 border-t border-slate-800/80">
+              <button id="btnLoadObras" type="button" class="w-full py-2 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/45 text-purple-300 text-xs font-bold cursor-pointer">Detectar Obras de Arte (OSM)</button>
+              <div class="grid grid-cols-2 gap-1.5">
+                <select id="selObraKind" class="bg-obsidian-950 border border-slate-700/80 rounded-lg px-2 py-1 text-[11px] text-white">
+                  <option value="Puente">Puente</option>
+                  <option value="Túnel">Túnel</option>
+                  <option value="Canal">Canal</option>
+                  <option value="Represa">Represa</option>
+                  <option value="Vía/Aero">Ferrovía / Aero</option>
+                </select>
+                <button id="btnDrawObra" type="button" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium cursor-pointer">+ Ubicar (Clic)</button>
+              </div>
+              <div class="flex items-center justify-between text-xs pt-1">
+                <label class="flex items-center gap-1.5 cursor-pointer text-slate-300"><input id="chkShowObras" type="checkbox" checked class="accent-purple-400" /> Mostrar en mapa</label>
+                <button id="btnClearObras" type="button" class="text-rose-400 hover:text-rose-300 font-medium cursor-pointer">Limpiar</button>
+              </div>
+              <div id="obrasList" class="max-h-28 overflow-y-auto space-y-1 bg-obsidian-950/70 border border-slate-800/80 rounded-lg p-1.5 text-[10.5px] text-slate-300"><div class="text-center italic py-1 text-slate-500">Sin obras de arte</div></div>
+              <button id="btnExportObrasKMZ" type="button" class="w-full py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-semibold cursor-pointer">Exportar Obras de Arte (KMZ)</button>
+            </div>
+          </div>
+
+          <!-- 7. LOCALIDADES -->
+          <div class="bg-obsidian-850 border border-slate-800/90 rounded-xl overflow-hidden">
+            <button type="button" data-acc="accLoc" class="acc-toggle w-full px-3.5 py-2.5 flex items-center justify-between text-left bg-obsidian-900/60 hover:bg-obsidian-800/80 cursor-pointer transition">
+              <span class="text-[11px] font-bold tracking-wider uppercase text-slate-200 flex items-center gap-2">
+                7. Localidades
+              </span>
+              <span id="badgeLoc" class="text-[10px] font-mono-tac px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-300">0 zonas</span>
+            </button>
+            <div id="accLoc" class="hidden p-3 space-y-2 border-t border-slate-800/80">
+              <button id="btnLoadLoc" type="button" class="w-full py-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/45 text-rose-300 text-xs font-bold cursor-pointer">Detectar Localidades (OSM)</button>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="btnDrawLoc" type="button" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium cursor-pointer">Trazar Manual</button>
+                <button id="btnFinishLoc" type="button" class="py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold cursor-pointer">Finalizar</button>
+              </div>
+              <div class="flex items-center justify-between text-xs pt-1">
+                <label class="flex items-center gap-1.5 cursor-pointer text-slate-300"><input id="chkShowLoc" type="checkbox" checked class="accent-rose-400" /> Mostrar en mapa</label>
+                <button id="btnClearLoc" type="button" class="text-rose-400 hover:text-rose-300 font-medium cursor-pointer">Limpiar</button>
+              </div>
+              <div id="locList" class="max-h-28 overflow-y-auto space-y-1 bg-obsidian-950/70 border border-slate-800/80 rounded-lg p-1.5 text-[10.5px] text-slate-300"><div class="text-center italic py-1 text-slate-500">Sin localidades</div></div>
+              <button id="btnExportLocKMZ" type="button" class="w-full py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-semibold cursor-pointer">Exportar Localidades (KMZ)</button>
+            </div>
+          </div>
+
+          <!-- 8. SISTEMA DE TRANSPORTES (DESPUÉS DE LOCALIDADES) -->
+          <div class="bg-obsidian-850 border border-slate-800/90 rounded-xl overflow-hidden">
+            <button type="button" data-acc="accRoads" class="acc-toggle w-full px-3.5 py-2.5 flex items-center justify-between text-left bg-obsidian-900/60 hover:bg-obsidian-800/80 cursor-pointer transition">
+              <span class="text-[11px] font-bold tracking-wider uppercase text-slate-200 flex items-center gap-2">
+                8. Sistema de Transportes
+              </span>
+              <span id="badgeRoads" class="text-[10px] font-mono-tac px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-300">0 tramos</span>
+            </button>
+            <div id="accRoads" class="hidden p-3 space-y-2 border-t border-slate-800/80">
+              <button id="btnLoadRoads" type="button" class="w-full py-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/45 text-amber-300 text-xs font-bold cursor-pointer">Cargar Red Vial Completa (OSM)</button>
+              <div class="grid grid-cols-2 gap-1 text-[10.5px] bg-obsidian-950 p-2 rounded-lg border border-slate-800">
+                <label class="flex items-center gap-1.5 cursor-pointer text-orange-400"><input id="chkRoadAsf" type="checkbox" checked class="accent-orange-500" /> Asfaltada</label>
+                <label class="flex items-center gap-1.5 cursor-pointer text-yellow-300"><input id="chkRoadSemi" type="checkbox" checked class="accent-yellow-400" /> Semiasfaltada</label>
+                <label class="flex items-center gap-1.5 cursor-pointer text-amber-500"><input id="chkRoadTrocha" type="checkbox" checked class="accent-amber-600" /> Trocha</label>
+                <label class="flex items-center gap-1.5 cursor-pointer text-amber-200"><input id="chkRoadCamino" type="checkbox" checked class="accent-amber-200" /> Camino/Send.</label>
+              </div>
+              <div class="grid grid-cols-3 gap-1">
+                <select id="selRoadKind" class="bg-obsidian-950 border border-slate-700/80 rounded-lg px-1.5 py-1 text-[10.5px] text-white">
+                  <option value="asfaltada">Asfaltada</option>
+                  <option value="semiasfaltada">Semiasf.</option>
+                  <option value="trocha" selected>Trocha</option>
+                  <option value="camino">Camino</option>
+                </select>
+                <button id="btnDrawRoad" type="button" class="py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-medium cursor-pointer">Manual</button>
+                <button id="btnFinishRoad" type="button" class="py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-[11px] font-semibold cursor-pointer">Finalizar</button>
+              </div>
+              <div class="flex items-center justify-between text-xs pt-1">
+                <label class="flex items-center gap-1.5 cursor-pointer text-slate-300"><input id="chkShowRoads" type="checkbox" checked class="accent-amber-400" /> Mostrar en mapa</label>
+                <button id="btnClearRoads" type="button" class="text-rose-400 hover:text-rose-300 font-medium cursor-pointer">Limpiar</button>
+              </div>
+              <input id="inSearchRoads" type="text" placeholder="Buscar vía o tipo..." class="w-full bg-obsidian-950 border border-slate-700/80 rounded-lg px-2 py-1 text-[11px] text-white" />
+              <div id="roadsList" class="max-h-28 overflow-y-auto space-y-1 bg-obsidian-950/70 border border-slate-800/80 rounded-lg p-1.5 text-[10.5px] text-slate-300"><div class="text-center italic py-1 text-slate-500">Sin vías cargadas</div></div>
+              <button id="btnExportRoadsKMZ" type="button" class="w-full py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-semibold cursor-pointer">Exportar Vías (KMZ por Tipo)</button>
+            </div>
+          </div>
+
+          <!-- 9. EFECTOS CCMM SOBRE EL TERRENO -->
+          <div class="bg-obsidian-850 border border-slate-800/90 rounded-xl overflow-hidden">
+            <button type="button" data-acc="accCcmmFx" class="acc-toggle w-full px-3.5 py-2.5 flex items-center justify-between text-left bg-obsidian-900/60 hover:bg-obsidian-800/80 cursor-pointer transition">
+              <span class="text-[11px] font-bold tracking-wider uppercase text-slate-200 flex items-center gap-2">
+                9. Efectos CCMM s/ Terreno
+              </span>
+              <span id="badgeCcmmFx" class="text-[10px] font-mono-tac px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-300">0 zonas</span>
+            </button>
+            <div id="accCcmmFx" class="hidden p-3 space-y-2 border-t border-slate-800/80">
+              <button id="btnCalcCcmmFx" type="button" class="w-full py-2 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/45 text-sky-300 text-xs font-bold cursor-pointer">Calcular Zonas Afectadas (DEM+Lluvia)</button>
+              <div class="grid grid-cols-3 gap-1">
+                <select id="selCcmmFxKind" class="bg-obsidian-950 border border-slate-700/80 rounded-lg px-1.5 py-1 text-[10.5px] text-white">
+                  <option value="inundada">Inundada (Imp.)</option>
+                  <option value="afectada">Enlodada (Rest.)</option>
+                </select>
+                <button id="btnDrawCcmmFx" type="button" class="py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-medium cursor-pointer">Manual</button>
+                <button id="btnFinishCcmmFx" type="button" class="py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-[11px] font-semibold cursor-pointer">Finalizar</button>
+              </div>
+              <div class="flex items-center justify-between text-xs pt-1">
+                <label class="flex items-center gap-1.5 cursor-pointer text-slate-300"><input id="chkShowCcmmFx" type="checkbox" checked class="accent-sky-400" /> Mostrar en mapa</label>
+                <button id="btnClearCcmmFx" type="button" class="text-rose-400 hover:text-rose-300 font-medium cursor-pointer">Limpiar</button>
+              </div>
+              <div id="ccmmFxList" class="max-h-28 overflow-y-auto space-y-1 bg-obsidian-950/70 border border-slate-800/80 rounded-lg p-1.5 text-[10.5px] text-slate-300"><div class="text-center italic py-1 text-slate-500">Sin zonas afectadas</div></div>
+              <button id="btnExportCcmmFxKMZ" type="button" class="w-full py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-semibold cursor-pointer">KMZ Efectos CCMM</button>
+            </div>
+          </div>
+
+          <!-- BLOQUE FINAL: CALCO COC COMPLETO + PERFIL DEM -->
+          <div class="bg-obsidian-850 border border-slate-800/90 rounded-xl p-2.5 space-y-1.5">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-0.5">Síntesis &amp; Análisis</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="btnToggleCOC" type="button" title="Fusiona en una sola capa todo lo Impeditivo (Relieve, Veg, Suelo, Hidro, Localidades, Inundaciones)"
+                class="py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-200 text-[11px] font-bold cursor-pointer transition">
+                ◈ Calco COC
+              </button>
+              <button id="btnExportCOCKMZ" type="button" title="Exporta el Calco de Obstáculos Combinados (COC) completo a KMZ"
+                class="py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-[11px] font-bold cursor-pointer transition">
+                ⬇ KMZ COC
+              </button>
+            </div>
+            <button id="btnElevationProfile" type="button" title="Perfil topográfico dinámico con Línea de Vista (LOS), Cresta Militar y sincronización en el mapa"
+              class="w-full py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-200 text-[11px] font-bold cursor-pointer transition">
+              ⛰ Perfil DEM / LOS
+            </button>
+          </div>
+
+        </div>
+      </aside>
+
+      <!-- Escenario del Mapa Terreno -->
+      <main class="map-stage">
+        <div id="terrainMap"></div>
+
+        <button id="btnExpandTerrain" type="button" title="Expandir panel lateral" class="expand-tab-btn hidden">▶</button>
+        <button id="btnFloatSidebarTerrain" type="button"
+          class="md:hidden absolute top-3 left-14 z-[1050] px-3 py-1.5 rounded-lg bg-obsidian-900/95 border border-emerald-500/50 text-emerald-300 text-xs font-semibold shadow-xl cursor-pointer">
+          Panel
+        </button>
+
+        <div id="terrainBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-[1050] px-4 py-1.5 rounded-full bg-obsidian-950/95 backdrop-blur border border-amber-400/70 text-amber-300 text-xs font-mono-tac font-semibold shadow-xl text-center max-w-[90%]"></div>
+
+        <div id="liveInspector" class="hidden absolute bottom-10 right-3 z-[1050] bg-obsidian-950/92 backdrop-blur-md border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-[11px] font-mono-tac shadow-2xl space-y-1 min-w-[190px]">
+          <div class="text-slate-400 text-[9.5px] uppercase tracking-wider font-sans font-bold">Inspector DEM en Vivo</div>
+          <div id="inspElev" class="text-white font-bold">Cota: -- m</div>
+          <div id="inspSlope" class="text-amber-300">Pendiente: --%</div>
+          <div id="inspClass" class="font-bold text-emerald-400">Clase: --</div>
+        </div>
+
+        <div id="terrainCoordsBar" class="absolute bottom-12 left-3 z-[1050] bg-obsidian-950/90 backdrop-blur-md border border-slate-700/70 rounded-lg px-3 py-1 text-[10.5px] font-mono-tac text-slate-200 shadow-lg whitespace-nowrap">
+          UTM: 18S 315200E 8681200N | WGS84: -11.94300, -76.69700
+        </div>
+      </main>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- INTERFAZ 2: CCMM (ESTILO WINDY + DRAWER INFERIOR TIPO GOOGLE EARTH)   -->
+    <!-- ===================================================================== -->
+    <section id="viewCCMM" class="tab-view hidden">
+      <div id="ccmmMapStage">
+        <div id="ccmmMap"></div>
+        <div id="ccmmLightTint"></div>
+        <canvas id="ccmmWindCanvas"></canvas>
+
+        <!-- HUD FLOTANTE SUPERIOR IZQUIERDO (ACRYLIC BLUR) -->
+        <div class="acrylic-panel absolute top-3 left-14 z-[1100] rounded-lg px-3 py-2 flex flex-wrap items-center gap-2 max-w-[calc(100vw-80px)]">
+          <!-- Interruptor Real / Académico (Real preseleccionado) -->
+          <div class="flex items-center bg-obsidian-950 border border-slate-700/80 rounded p-0.5 text-[11px] font-semibold">
+            <button id="btnCcmmModeReal" type="button" title="Usa pronóstico real hora por hora de Open-Meteo"
+              class="px-2 py-0.5 rounded bg-sky-500/25 text-sky-300 border border-sky-500/50 cursor-pointer transition">Real</button>
+            <button id="btnCcmmModeAcad" type="button" title="Usa tus parámetros editables del Tema Base (ME 1-132)"
+              class="px-2 py-0.5 rounded text-slate-400 hover:text-white border border-transparent cursor-pointer transition">Académico</button>
+          </div>
+
+          <!-- Lectura rápida de telemetría -->
+          <div id="ccmmHudSummary" class="text-[11px] font-mono-tac text-slate-200 px-1.5 border-l border-slate-700/70">
+            22.5°C · 💨 14.5 km/h SO · 🌧 0.4 mm · 🌊 34.2 m³/s
+          </div>
+
+          <!-- Acciones rápidas y apertura del Drawer Inferior tipo Google Earth -->
+          <div class="flex items-center gap-1 border-l border-slate-700/70 pl-2">
+            <button id="btnRefreshCCMM" type="button" title="Actualizar clima y caudal real (Open-Meteo + GloFAS)"
+              class="px-2 py-1 rounded text-[11px] font-semibold cursor-pointer">↻</button>
+            <button id="btnOpenCcmmVis" type="button" title="Abrir Tabla de Visibilidad 24h en el panel inferior"
+              class="px-2 py-1 rounded text-[11px] font-semibold cursor-pointer">📊 Visibilidad</button>
+            <button id="btnOpenCcmmMatrix" type="button" title="Abrir Matriz Semáforo ME 1-132 en el panel inferior"
+              class="px-2 py-1 rounded text-[11px] font-semibold cursor-pointer">🚦 Matriz</button>
+            <button id="btnOpenCcmmParams" type="button" title="Editar Datos del Tema Base y Parámetros CCMM"
+              class="px-2 py-1 rounded text-[11px] font-semibold cursor-pointer">⚙ Datos</button>
+            <button id="btnExportCCMMKMZ" type="button" title="Exportar Calco CCMM a KMZ (Google Earth)"
+              class="px-2 py-1 rounded text-[11px] font-semibold cursor-pointer">⬇ KMZ</button>
+          </div>
+        </div>
+
+        <!-- SELECTOR DE CAPAS FLOTANTE DERECHO (ESTILO WINDY) -->
+        <div class="acrylic-panel absolute top-16 right-3 z-[1100] rounded-lg p-1.5 flex flex-col gap-1">
+          <button id="btnLayerWind" type="button" class="windy-layer-btn active" title="Flujo de viento animado">💨 Viento</button>
+          <button id="btnLayerRain" type="button" class="windy-layer-btn active" title="Sombreado táctico de lluvia">🌧 Lluvia</button>
+          <button id="btnLayerRadar" type="button" class="windy-layer-btn" title="Radar satelital en vivo (RainViewer)">📡 Radar</button>
+          <button id="btnLayerClouds" type="button" class="windy-layer-btn" title="Cobertura nubosa / neblina">☁ Nubes</button>
+          <button id="btnLayerRiver" type="button" class="windy-layer-btn active" title="Pin GloFAS de caudal fluvial">🌊 Caudal</button>
+        </div>
+
+        <!-- TIMELINE 24H INFERIOR (ESTILO WINDY: 1800 A 1700) -->
+        <div id="ccmmTimelineBar" class="acrylic-panel space-y-1">
+          <div class="flex items-center justify-between gap-2 text-[11px] font-mono-tac">
+            <div class="flex items-center gap-2">
+              <button id="btnCcmmPlay" type="button" title="Reproducir / Pausar ciclo 24h"
+                class="w-7 h-6 rounded flex items-center justify-center bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer">▶</button>
+              <span id="ccmmTimelineHour" class="font-bold text-sky-300">1800 hrs</span>
+              <span id="ccmmTimelineBadge" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px]">BUENA VISIB.</span>
+            </div>
+            <span id="ccmmTimelineDetail" class="text-[10.5px] text-slate-400 truncate">Día "D" · Arrastra para explorar hora por hora</span>
+          </div>
+          <input id="rngCcmmHour" type="range" min="0" max="23" value="0" class="w-full accent-sky-400 cursor-pointer" />
+          <div class="flex justify-between text-[9.5px] font-mono-tac text-slate-500">
+            <span>1800</span><span>2100</span><span>0000</span><span>0300</span><span>0600</span><span>0900</span><span>1200</span><span>1500</span><span>1700</span>
+          </div>
+        </div>
+
+        <!-- DRAWER INFERIOR RETRÁCTIL TIPO GOOGLE EARTH PRO -->
+        <div id="ccmmDrawer" class="acrylic-panel hidden">
+          <div class="flex items-center justify-between px-4 py-1.5 border-b border-slate-800 shrink-0">
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-ccmm-tab="vis" class="ccmm-drawer-tab px-2.5 py-1 rounded text-xs font-semibold cursor-pointer">📊 Visibilidad 24h</button>
+              <button type="button" data-ccmm-tab="matrix" class="ccmm-drawer-tab px-2.5 py-1 rounded text-xs font-semibold cursor-pointer">🚦 Matriz Semáforo</button>
+              <button type="button" data-ccmm-tab="params" class="ccmm-drawer-tab px-2.5 py-1 rounded text-xs font-semibold cursor-pointer">⚙ Datos / Tema Base</button>
+            </div>
+            <button id="btnCloseCcmmDrawer" type="button" title="Cerrar panel inferior" class="px-2 py-0.5 rounded text-slate-300 hover:text-white text-xs font-bold cursor-pointer">✕</button>
+          </div>
+
+          <div id="ccmmDrawerBody">
+            <!-- TAB 1: TABLA DE VISIBILIDAD 24H -->
+            <div id="ccmmTabVis" class="space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div id="visHoverInfo" class="text-[11px] font-mono-tac text-sky-300">
+                  Pasa el cursor sobre cualquier bloque horario (1800–1700) para ver el motivo exacto de la visibilidad.
+                </div>
+                <div class="flex gap-1.5">
+                  <button id="btnExportVisPNG" type="button" class="px-2.5 py-1 rounded text-xs font-semibold cursor-pointer">PNG</button>
+                  <button id="btnExportVisSVG" type="button" class="px-2.5 py-1 rounded text-xs font-semibold cursor-pointer">SVG</button>
+                </div>
+              </div>
+              <div id="visTableContainer" class="w-full overflow-x-auto bg-obsidian-950 border border-slate-800 rounded-lg p-2"></div>
+            </div>
+
+            <!-- TAB 2: MATRIZ SEMÁFORO + REDACCIÓN -->
+            <div id="ccmmTabMatrix" class="hidden space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold text-white">Matriz Semáforo ME 1-132 <span class="font-mono-tac font-normal text-slate-400 text-[10.5px]">(Verde: Favorable · Amarillo: Marginal · Rojo: Desfavorable)</span></span>
+                <button id="btnCopyCcmmReport" type="button" class="px-2.5 py-1 rounded text-xs font-semibold cursor-pointer">📋 Copiar Redacción</button>
+              </div>
+              <div id="ccmmReportBox" class="hidden bg-obsidian-950 border border-slate-700/80 rounded-lg p-2.5 text-xs text-slate-200 leading-relaxed whitespace-pre-line"></div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left border-collapse">
+                  <thead>
+                    <tr class="bg-obsidian-950 text-slate-400 border-b border-slate-800 text-[10.5px] uppercase tracking-wider">
+                      <th class="p-2">Factor Evaluado</th>
+                      <th class="p-2">Estado</th>
+                      <th class="p-2">Valor Actual</th>
+                      <th class="p-2">Efecto Táctico Doctrinal</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ccmmMatrixBody" class="divide-y divide-slate-800/70"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- TAB 3: PARÁMETROS EDITABLES (TEMA BASE + TELEMETRÍA) -->
+            <div id="ccmmTabParams" class="hidden space-y-3">
+              <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2 text-xs">
+                <div><label class="text-[10px] uppercase text-slate-400 block mb-0.5">Fecha Día "D"</label><input id="tbDate" type="date" class="w-full px-2 py-1 text-white font-mono-tac" /></div>
+                <div><label class="text-[10px] uppercase text-slate-400 block mb-0.5">ICNM</label><input id="tbICNM" type="time" value="05:35" class="w-full px-2 py-1 text-white font-mono-tac" /></div>
+                <div><label class="text-[10px] uppercase text-slate-400 block mb-0.5">FCNV</label><input id="tbFCNV" type="time" value="18:30" class="w-full px-2 py-1 text-white font-mono-tac" /></div>
+                <div><label class="text-[10px] uppercase text-slate-400 block mb-0.5">Fase Lunar</label>
+                  <select id="tbMoonPhase" class="w-full px-2 py-1 text-white">
+                    <option value="Luna Nueva (5%)">Luna Nueva (5%)</option>
+                    <option value="Cuarto Creciente (50%)" selected>Cuarto Creciente (50%)</option>
+                    <option value="Luna Llena (98%)">Luna Llena (98%)</option>
+                    <option value="Cuarto Menguante (50%)">Cuarto Menguante (50%)</option>
+                  </select>
+                </div>
+                <div><label class="text-[10px] uppercase text-slate-400 block mb-0.5">Rango Días</label><input id="tbDayRange" type="text" value="D AL D+4" class="w-full px-2 py-1 text-white font-mono-tac" /></div>
+                <div><label class="text-[10px] uppercase text-slate-400 block mb-0.5">Sal / Pue Luna</label>
+                  <div class="grid grid-cols-2 gap-1">
+                    <input id="tbMoonRise" type="time" value="13:00" class="px-1 py-1 text-[11px] text-white font-mono-tac" />
+                    <input id="tbMoonSet" type="time" value="01:00" class="px-1 py-1 text-[11px] text-white font-mono-tac" />
+                  </div>
+                </div>
+                <div class="col-span-2"><label class="text-[10px] uppercase text-slate-400 block mb-0.5">Otros Factores</label><input id="tbFogLabel" type="text" value="Neblina Espesa" class="w-full px-2 py-1 text-white" /></div>
+                <div><label class="text-[10px] uppercase text-slate-400 block mb-0.5">Factor Inicio</label><input id="tbFogStart" type="time" value="04:00" class="w-full px-2 py-1 text-white font-mono-tac" /></div>
+                <div><label class="text-[10px] uppercase text-slate-400 block mb-0.5">Factor Fin</label><input id="tbFogEnd" type="time" value="07:00" class="w-full px-2 py-1 text-white font-mono-tac" /></div>
+                <div class="col-span-2 flex items-end gap-2">
+                  <label class="flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-300"><input id="tbFogActive" type="checkbox" checked class="accent-amber-400" /> Visib. reducida</label>
+                  <label class="flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-300"><input id="tbShowWindows" type="checkbox" checked class="accent-emerald-400" /> Ventanas</label>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2 text-xs border-t border-slate-800 pt-2.5">
+                <div><label class="text-[10px] text-slate-400 block">Nubes % <span id="ccmmCloudOct" class="font-mono-tac">(--/8)</span> <span id="ccmmCode" class="text-amber-400 font-mono-tac"></span></label><input id="inCcmmCloud" type="number" min="0" max="100" value="25" class="w-full px-2 py-1 font-mono-tac" /></div>
+                <div><label class="text-[10px] text-slate-400 block">Visib. (m) <span id="ccmmVisTag"></span></label><input id="inCcmmVis" type="number" min="50" max="50000" step="100" value="18000" class="w-full px-2 py-1 font-mono-tac" /></div>
+                <div><label class="text-[10px] text-slate-400 block">Temp (°C)</label><input id="inCcmmTemp" type="number" step="0.5" value="22.5" class="w-full px-2 py-1 font-mono-tac" /></div>
+                <div><label class="text-[10px] text-slate-400 block">Mín / Máx (°C)</label><div class="grid grid-cols-2 gap-1"><input id="inCcmmTMin" type="number" step="0.5" value="17.2" class="px-1 py-1 font-mono-tac" /><input id="inCcmmTMax" type="number" step="0.5" value="25.4" class="px-1 py-1 font-mono-tac" /></div></div>
+                <div><label class="text-[10px] text-slate-400 block">Humedad (%) / Pres (hPa)</label><div class="grid grid-cols-2 gap-1"><input id="inCcmmHum" type="number" min="0" max="100" value="68" class="px-1 py-1 font-mono-tac" /><input id="inCcmmPress" type="number" min="800" max="1100" value="1012" class="px-1 py-1 font-mono-tac" /></div></div>
+                <div><label class="text-[10px] text-slate-400 block">Lluvia D / 7d (mm)</label><div class="grid grid-cols-2 gap-1"><input id="inCcmmRain" type="number" min="0" step="0.1" value="0.4" class="px-1 py-1 font-mono-tac" /><input id="inCcmmRain7" type="number" min="0" step="0.5" value="3.8" class="px-1 py-1 font-mono-tac" /></div></div>
+                <div><label class="text-[10px] text-slate-400 block">Viento (km/h) <span id="ccmmBeaufort" class="text-[9px]"></span></label><input id="inCcmmWind" type="number" min="0" step="0.5" value="14.5" class="w-full px-2 py-1 font-mono-tac" /></div>
+                <div><label class="text-[10px] text-slate-400 block">Dir (°) <span id="ccmmWindCard" class="font-mono-tac">SO</span></label><input id="inCcmmWindDir" type="number" min="0" max="359" value="225" class="w-full px-2 py-1 font-mono-tac" /></div>
+                <div><label class="text-[10px] text-slate-400 block">Caudal (m³/s)</label><input id="inCcmmDischarge" type="number" min="0" step="0.5" value="34.2" class="w-full px-2 py-1 font-mono-tac" /></div>
+                <div><label class="text-[10px] text-slate-400 block">Tendencia</label>
+                  <select id="inCcmmTrend" class="w-full px-2 py-1 font-mono-tac">
+                    <option value="Estable →" selected>Estable →</option>
+                    <option value="En aumento ↑">En aumento ↑</option>
+                    <option value="En descenso ↓">En descenso ↓</option>
+                  </select>
+                </div>
+                <div class="col-span-2 flex items-end"><div id="ccmmRiverCoords" class="text-[10px] font-mono-tac text-cyan-300 truncate w-full bg-obsidian-950 border border-slate-800 rounded px-2 py-1.5">Río Rímac | UTM 18S</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- INTERFAZ 3: COC / CMOC                                                -->
+    <!-- ===================================================================== -->
+    <section id="viewCOC" class="tab-view hidden">
+      <aside id="cmocSidebar" class="sidebar">
+        <div class="p-3 bg-obsidian-950/90 border-b border-slate-800 space-y-2 shrink-0">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">COC / CMOC</span>
+            <div class="flex items-center gap-1.5">
+              <button id="btnExportCMOCGeneralKMZ" type="button" title="Exportar KMZ General de CMOC (6 capas)"
+                class="px-2 py-1 rounded-md bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-[10.5px] font-semibold cursor-pointer">
+                KMZ (6)
+              </button>
+              <button id="btnCollapseCMOC" type="button" title="Contraer panel lateral"
+                class="hidden md:inline-flex items-center px-2 py-1 rounded-md bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-300 text-[11px] font-bold cursor-pointer transition">
+                ◀
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button id="btnSyncCMOC" type="button"
+              class="py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-semibold cursor-pointer">
+              ↻ Sincronizar
+            </button>
+            <button id="btnClearAllCMOC" type="button"
+              class="py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-medium cursor-pointer">
+              Limpiar
+            </button>
+            <button id="btnEraseCMOC" type="button" title="Clic sobre cualquier elemento CMOC para borrarlo"
+              class="py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-semibold cursor-pointer">
+              ⌫ Borrar
+            </button>
+          </div>
+        </div>
+
+        <div class="p-3 space-y-2.5">
+
+          <!-- CMOC 1: CORREDORES Y DDAA -->
+          <div class="bg-obsidian-850 border border-slate-800/90 rounded-xl overflow-hidden">
+            <button type="button" data-acc="accCMOC1" class="acc-toggle w-full px-3.5 py-2.5 flex items-center justify-between text-left bg-obsidian-900/60 hover:bg-obsidian-800/80 cursor-pointer">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">1. Corredores (CM) y DDAA</span>
+              <span id="badgeCM" class="text-[10px] font-mono-tac px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">0 CM / 0 DDAA</span>
+            </button>
+            <div id="accCMOC1" class="hidden p-3 space-y-2.5 border-t border-slate-800/80">
+              <div>
+                <label class="text-[10px] uppercase tracking-wider text-slate-500 block mb-1">Escalón de Planeamiento</label>
+                <select id="selEchelon" class="w-full bg-obsidian-950 border border-slate-700/80 rounded-lg px-2 py-1.5 text-xs text-white">
+                  <option value="co">Comando Operacional (DDAA: DE | CM: Brig 4–8 km)</option>
+                  <option value="de">EO / División (DDAA: Brig | CM: Bat 1–2 km)</option>
+                  <option value="brig" selected>Brigada (DDAA: Bat | CM: Cía 500–1000 m)</option>
+                  <option value="bat">Batallón (DDAA: Cía | CM: Pel 250–500 m)</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="btnSideBlue" type="button" class="side-btn py-1.5 rounded-lg text-xs font-semibold bg-blue-500/20 border border-blue-400/60 text-blue-200 cursor-pointer">Propias (Azul)</button>
+                <button id="btnSideRed" type="button" class="side-btn py-1.5 rounded-lg text-xs font-semibold bg-obsidian-950 border border-slate-800 text-slate-400 cursor-pointer">Enemigo (Rojo)</button>
+              </div>
+              <button id="btnPlaceCM" type="button"
+                class="w-full py-2 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/45 text-sky-200 text-xs font-bold cursor-pointer">
+                Colocar Corredor (CM) — Dinámico
+              </button>
+              <div id="cmWidthStatus" class="text-[11px] font-mono-tac text-slate-400 bg-obsidian-950 border border-slate-800 rounded-lg px-2.5 py-1.5">
+                Mueve el cursor en el mapa para medir el ancho libre...
+              </div>
+              <div id="cmList" class="max-h-28 overflow-y-auto space-y-1 bg-obsidian-950/70 border border-slate-800 rounded-lg p-1.5 text-[11px] text-slate-400">
+                <div class="text-center italic py-1 text-slate-500">Sin Corredores de Movilidad</div>
+              </div>
+              <button id="btnGroupDDAA" type="button"
+                class="w-full py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/45 text-amber-300 text-xs font-bold cursor-pointer">
+                Agrupar Seleccionados en DDAA (2+ CM)
+              </button>
+              <div class="space-y-1">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Direcciones de Aproximación (DDAA)</div>
+                <div id="ddaaList" class="max-h-24 overflow-y-auto space-y-1 bg-obsidian-950/70 border border-slate-800 rounded-lg p-1.5 text-[10.5px] text-slate-300">
+                  <div class="text-center italic py-1 text-slate-500">Sin DDAA creadas</div>
+                </div>
+              </div>
+              <button id="btnCompareDDAA" type="button"
+                class="w-full py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/45 text-indigo-200 text-xs font-bold cursor-pointer transition">
+                📊 Tabla Comparativa de DDAA (ME 1-132)
+              </button>
+              <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer"><input id="chkShowCM" type="checkbox" checked class="accent-sky-400" /> Mostrar en mapa</label>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="btnClearCM" type="button" class="py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-medium cursor-pointer">Limpiar</button>
+                <button id="btnExportCMKMZ" type="button" class="py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-semibold cursor-pointer">KMZ CM/DDAA</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- CMOC 2: OBSERVACIÓN Y CAMPOS DE TIRO -->
+          <div class="bg-obsidian-850 border border-slate-800/90 rounded-xl overflow-hidden">
+            <button type="button" data-acc="accCMOC2" class="acc-toggle w-full px-3.5 py-2.5 flex items-center justify-between text-left bg-obsidian-900/60 hover:bg-obsidian-800/80 cursor-pointer">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-rose-400">2. Observación y Campos de Tiro</span>
+              <span id="badgeFire" class="text-[10px] font-mono-tac px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">0 CT / 0 ZM</span>
+            </button>
+            <div id="accCMOC2" class="hidden p-3 space-y-2.5 border-t border-slate-800/80">
+              <button id="btnDetectPeaks" type="button"
+                class="w-full py-2 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/45 text-indigo-300 text-xs font-semibold cursor-pointer">
+                ▲ Cotas Dominantes + Líneas de Fe
+              </button>
+              <details id="peaksDropdown" class="bg-obsidian-950/70 border border-slate-800 rounded-lg overflow-hidden">
+                <summary id="peaksDropdownSummary" class="px-2.5 py-1.5 text-[10.5px] font-semibold text-indigo-300 cursor-pointer select-none hover:bg-slate-800/60">
+                  Listado de Cotas Dominantes (0)
+                </summary>
+                <div id="peaksList" class="max-h-28 overflow-y-auto space-y-1 p-1.5 border-t border-slate-800/80 text-[10px] text-slate-300">
+                  <div class="text-center italic py-1 text-slate-500">Sin cotas detectadas</div>
+                </div>
+              </details>
+              <div class="grid grid-cols-2 gap-1.5">
+                <select id="selWeapon" class="bg-obsidian-950 border border-slate-700/80 rounded-lg px-2 py-1.5 text-xs text-white">
+                  <option value="500">Fusil (500 m)</option>
+                  <option value="1000" selected>Ametralladora (1000 m)</option>
+                  <option value="600">Visor Nocturno (600 m)</option>
+                  <option value="2000">Observación Visual (2000 m)</option>
+                  <option value="3000">Binoculares (3000 m)</option>
+                  <option value="3000">Mortero 81mm (3000 m)</option>
+                  <option value="custom">Personalizado (m)</option>
+                </select>
+                <input id="inCustomRadius" type="number" value="1200" min="100" max="15000" class="bg-obsidian-950 border border-slate-700/80 rounded-lg px-2 py-1.5 text-xs font-mono-tac text-white" placeholder="Radio (m)" />
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <select id="selFireSector" class="bg-obsidian-950 border border-slate-700/80 rounded-lg px-2 py-1.5 text-[11px] text-white" title="Cobertura angular">
+                  <option value="360" selected>Cobertura 360° (Círculo)</option>
+                  <option value="120">Sector Abanico 120°</option>
+                  <option value="90">Sector Abanico 90°</option>
+                  <option value="60">Sector Abanico 60°</option>
+                </select>
+                <input id="inFireAzimuth" type="number" value="0" min="0" max="359" class="bg-obsidian-950 border border-slate-700/80 rounded-lg px-2 py-1.5 text-xs font-mono-tac text-white" title="Dirección / Azimut del sector (0°=N, 90°=E, 180°=S, 270°=O)" placeholder="Azimut (°)" />
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="btnFireModeNormal" type="button" class="py-1.5 rounded-lg text-[11px] font-semibold bg-obsidian-950 border border-slate-800 text-slate-400 hover:text-white cursor-pointer transition">Alcance Normal</button>
+                <button id="btnFireModeRealistic" type="button" class="py-1.5 rounded-lg text-[11px] font-semibold bg-rose-500/20 border border-rose-400/60 text-rose-200 cursor-pointer transition">Alcance Realista</button>
+              </div>
+              <button id="btnPlaceFire" type="button"
+                class="w-full py-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/45 text-rose-300 text-xs font-bold cursor-pointer">
+                Colocar Punto (Modo Continuo)
+              </button>
+              <div id="fireList" class="max-h-32 overflow-y-auto space-y-1 bg-obsidian-950/70 border border-slate-800 rounded-lg p-1.5 text-[10.5px] text-slate-300">
+                <div class="text-center italic py-1 text-slate-500">Sin puntos de observación/tiro</div>
+              </div>
+              <p class="text-[10px] text-slate-400 leading-relaxed">
+                Al cruzarse 2 o más alcances, se calcula automáticamente la <strong class="text-rose-300">Zona de Muerte</strong>.
+              </p>
+              <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer"><input id="chkShowFire" type="checkbox" checked class="accent-rose-400" /> Mostrar en mapa</label>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="btnClearFire" type="button" class="py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-medium cursor-pointer">Limpiar</button>
+                <button id="btnExportFireKMZ" type="button" class="py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-semibold cursor-pointer">KMZ Tiro/ZM</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- CMOC 3: CUBIERTAS Y ABRIGOS -->
+          <div class="bg-obsidian-850 border border-slate-800/90 rounded-xl overflow-hidden">
+            <button type="button" data-acc="accCMOC3" class="acc-toggle w-full px-3.5 py-2.5 flex items-center justify-between text-left bg-obsidian-900/60 hover:bg-obsidian-800/80 cursor-pointer">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">3. Cubiertas y Abrigos</span>
+              <span id="badgeCover" class="text-[10px] font-mono-tac px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">0 zonas</span>
+            </button>
+            <div id="accCMOC3" class="hidden p-3 space-y-2.5 border-t border-slate-800/80">
+              <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-2.5 text-[11px] text-emerald-200 leading-relaxed">
+                <strong>Doctrina ME 1-132:</strong> La vegetación alta proporciona <strong>cubierta contra la observación aérea enemiga</strong>.
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <input id="inShelterRadius" type="number" value="5000" min="500" max="15000" class="bg-obsidian-950 border border-slate-700/80 rounded-lg px-2 py-1.5 text-xs font-mono-tac text-white" title="Radio visual/fuego para calcular abrigos (m)" placeholder="Radio (m)" />
+                <button id="btnPlaceShelterObs" type="button" class="py-1.5 rounded-lg bg-teal-500/20 hover:bg-teal-500/30 border border-teal-500/45 text-teal-300 text-[11px] font-bold cursor-pointer">👁 Punto Abrigos</button>
+              </div>
+              <button id="btnDetectCover" type="button"
+                class="w-full py-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/45 text-emerald-300 text-xs font-bold cursor-pointer">
+                Detectar Cubiertas (Vegetación)
+              </button>
+              <div class="grid grid-cols-2 gap-1.5">
+                <select id="selCoverType" class="bg-obsidian-950 border border-slate-700/80 rounded-lg px-2 py-1.5 text-xs text-white">
+                  <option value="Cubierta Buena">Cubierta Buena</option>
+                  <option value="Cubierta Parcial">Cubierta Parcial</option>
+                  <option value="Abrigo Bueno">Abrigo Bueno</option>
+                  <option value="Abrigo Parcial">Abrigo Parcial</option>
+                </select>
+                <button id="btnPlaceCoverManual" type="button" class="py-1.5 rounded-lg bg-teal-500/20 hover:bg-teal-500/30 border border-teal-500/40 text-teal-300 text-xs font-semibold cursor-pointer">Marcar Manual</button>
+              </div>
+              <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer"><input id="chkShowCover" type="checkbox" checked class="accent-emerald-400" /> Mostrar en mapa</label>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="btnClearCover" type="button" class="py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-medium cursor-pointer">Limpiar</button>
+                <button id="btnExportCoverKMZ" type="button" class="py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-semibold cursor-pointer">KMZ Cubiertas</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- CMOC 4: PUNTOS CRÍTICOS -->
+          <div class="bg-obsidian-850 border border-slate-800/90 rounded-xl overflow-hidden">
+            <button type="button" data-acc="accCMOC4" class="acc-toggle w-full px-3.5 py-2.5 flex items-center justify-between text-left bg-obsidian-900/60 hover:bg-obsidian-800/80 cursor-pointer">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">4. Puntos Críticos</span>
+              <span id="badgePC" class="text-[10px] font-mono-tac px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">0 PC</span>
+            </button>
+            <div id="accCMOC4" class="hidden p-3 space-y-2.5 border-t border-slate-800/80">
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="btnSuggestPC" type="button" class="py-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/45 text-amber-300 text-xs font-bold cursor-pointer">Sugerir PC</button>
+                <button id="btnPlacePC" type="button" class="py-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold cursor-pointer">+ PC Manual</button>
+              </div>
+              <div id="pcList" class="max-h-36 overflow-y-auto space-y-1.5 bg-obsidian-950/70 border border-slate-800 rounded-lg p-1.5 text-[11px] text-slate-400">
+                <div class="text-center italic py-1 text-slate-500">Sin Puntos Críticos</div>
+              </div>
+              <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer"><input id="chkShowPC" type="checkbox" checked class="accent-amber-400" /> Mostrar en mapa</label>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="btnClearPC" type="button" class="py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-medium cursor-pointer">Limpiar PC</button>
+                <button id="btnExportPCKMZ" type="button" class="py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-semibold cursor-pointer">KMZ PC</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </aside>
+
+      <main class="map-stage">
+        <div id="cmocMap"></div>
+        <button id="btnExpandCMOC" type="button" title="Expandir panel lateral" class="expand-tab-btn hidden">▶</button>
+        <button id="btnFloatSidebarCMOC" type="button"
+          class="md:hidden absolute top-3 left-14 z-[1050] px-3 py-1.5 rounded-lg bg-obsidian-900/95 border border-amber-500/50 text-amber-300 text-xs font-semibold shadow-xl cursor-pointer">
+          Panel
+        </button>
+        <div id="cmocBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-[1050] px-4 py-1.5 rounded-full bg-obsidian-950/95 backdrop-blur border border-amber-400/70 text-amber-300 text-xs font-mono-tac font-semibold shadow-xl text-center max-w-[90%]"></div>
+      </main>
+    </section>
+
+  </div>
+
+  <!-- MODAL DOCTRINAL ME 1-132 -->
+  <div id="modalME" class="hidden fixed inset-0 z-[4000] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-obsidian-900 border border-slate-700 rounded-2xl max-w-xl w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <h3 class="text-sm font-bold text-emerald-400">TABLA DOCTRINAL DE PENDIENTES — ME 1-132 / ME 30-32</h3>
+        <button id="btnCloseMEModal" type="button" class="text-slate-400 hover:text-white text-lg font-bold cursor-pointer">✕</button>
+      </div>
+      <table class="w-full text-xs text-left border-collapse">
+        <thead>
+          <tr class="bg-obsidian-950 text-slate-400 border-b border-slate-800">
+            <th class="p-2.5">Fuerza</th>
+            <th class="p-2.5 text-emerald-400">Adecuado</th>
+            <th class="p-2.5 text-amber-400">Restrictivo</th>
+            <th class="p-2.5 text-rose-400">Impeditivo</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800 font-mono-tac">
+          <tr><td class="p-2.5 font-sans font-semibold text-white">Tropas a Pie</td><td class="p-2.5">0% – 45%</td><td class="p-2.5">45% – 67%</td><td class="p-2.5">&gt; 67%</td></tr>
+          <tr><td class="p-2.5 font-sans font-semibold text-white">Vehículos sobre Ruedas</td><td class="p-2.5">0% – 10%</td><td class="p-2.5">10% – 30%</td><td class="p-2.5">&gt; 30%</td></tr>
+          <tr><td class="p-2.5 font-sans font-semibold text-white">Vehículos sobre Orugas</td><td class="p-2.5">0% – 30%</td><td class="p-2.5">30% – 45%</td><td class="p-2.5">&gt; 45%</td></tr>
+        </tbody>
+      </table>
+      <div class="bg-obsidian-950 border border-slate-800 rounded-xl p-3 text-[11px] text-slate-300 space-y-1">
+        <div><strong class="text-amber-300">Fórmula ME 30-32:</strong> P(%) = (ΔH / DH) × 100</div>
+        <div><strong class="text-sky-300">Cálculo DEM (Horn):</strong> Gradiente 3×3 sobre teselas AWS Terrarium (~30 m) con suavizado bilineal.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDICIÓN PUNTO CRÍTICO -->
+  <div id="modalEditPC" class="hidden fixed inset-0 z-[4000] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-obsidian-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+        <h3 class="text-sm font-bold text-amber-400">EDITAR PUNTO CRÍTICO</h3>
+        <button id="btnCloseEditPC" type="button" class="text-slate-400 hover:text-white text-lg font-bold cursor-pointer">✕</button>
+      </div>
+      <input id="editPCId" type="hidden" />
+      <div>
+        <label class="text-[11px] text-slate-400 block mb-1">Nombre / Designación</label>
+        <input id="editPCName" type="text" class="w-full bg-obsidian-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+      </div>
+      <div>
+        <label class="text-[11px] text-slate-400 block mb-1">Justificación Doctrinal (ME 1-132)</label>
+        <textarea id="editPCReason" rows="3" class="w-full bg-obsidian-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"></textarea>
+      </div>
+      <div class="flex justify-between gap-2 pt-2">
+        <button id="btnDeletePCModal" type="button" class="px-3.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-semibold cursor-pointer">Eliminar PC</button>
+        <button id="btnSaveEditPC" type="button" class="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold cursor-pointer">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- MODAL EDICIÓN OBRA DE ARTE (ME 1-132) -->
+  <div id="modalEditObra" class="hidden fixed inset-0 z-[4000] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-obsidian-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+        <h3 class="text-sm font-bold text-purple-400">FICHA TÉCNICA — OBRA DE ARTE (ME 1-132)</h3>
+        <button id="btnCloseEditObra" type="button" class="text-slate-400 hover:text-white text-lg font-bold cursor-pointer">✕</button>
+      </div>
+      <input id="editObraIdx" type="hidden" />
+      <div><label class="text-[11px] text-slate-400 block mb-1">Nombre / Identificación</label><input id="editObraName" type="text" class="w-full bg-obsidian-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" /></div>
+      <div class="grid grid-cols-2 gap-2">
+        <div><label class="text-[11px] text-slate-400 block mb-1">Capacidad (tn)</label><input id="editObraCap" type="text" class="w-full bg-obsidian-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white" /></div>
+        <div><label class="text-[11px] text-slate-400 block mb-1">Material</label><input id="editObraMat" type="text" class="w-full bg-obsidian-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white" /></div>
+        <div><label class="text-[11px] text-slate-400 block mb-1">Ancho (m)</label><input id="editObraAncho" type="text" class="w-full bg-obsidian-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white" /></div>
+        <div><label class="text-[11px] text-slate-400 block mb-1">Largo (m)</label><input id="editObraLargo" type="text" class="w-full bg-obsidian-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white" /></div>
+      </div>
+      <div class="flex justify-between pt-2">
+        <button id="btnDeleteObra" type="button" class="px-3.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-semibold cursor-pointer">Eliminar Obra</button>
+        <button id="btnSaveEditObra" type="button" class="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold cursor-pointer">Guardar Ficha</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- OVERLAY MODO EXPOSICIÓN (PANTALLA COMPLETA) -->
+  <div id="presentationOverlay" class="hidden fixed inset-0 pointer-events-none z-[3500]">
+    <div class="pointer-events-auto absolute top-3 left-14 bg-obsidian-950/92 backdrop-blur-md border border-emerald-500/40 rounded-xl px-4 py-2 shadow-2xl">
+      <div class="text-xs font-extrabold text-white tracking-wider">VARIABLES DE LA MISIÓN — ME 1-132 (PICB)</div>
+      <div id="presSubtitle" class="text-[10px] font-mono-tac text-emerald-400">MODO EXPOSICIÓN · CALCO TÁCTICO</div>
+    </div>
+    <button id="btnExitPresentation" type="button"
+      class="pointer-events-auto absolute top-3 right-14 px-3.5 py-2 rounded-xl bg-rose-600/90 hover:bg-rose-500 border border-rose-300/60 text-white text-xs font-bold shadow-2xl cursor-pointer transition">
+      ✕ Salir Exposición (Esc)
+    </button>
+    <div class="pointer-events-auto absolute bottom-4 right-4 bg-obsidian-950/92 backdrop-blur-md border border-slate-700/80 rounded-xl p-3 text-[10.5px] text-slate-200 shadow-2xl space-y-1.5 min-w-[205px]">
+      <div class="text-[9.5px] font-bold uppercase tracking-wider text-amber-400 border-b border-slate-800 pb-1">Leyenda Táctica</div>
+      <div class="flex items-center gap-2"><span class="w-3 h-2 rounded-sm bg-emerald-500 inline-block"></span> Terreno Adecuado</div>
+      <div class="flex items-center gap-2"><span class="w-3 h-2 rounded-sm bg-amber-500 inline-block"></span> Terreno Restrictivo</div>
+      <div class="flex items-center gap-2"><span class="w-3 h-2 rounded-sm bg-rose-500 inline-block"></span> Terreno Impeditivo</div>
+      <div class="flex items-center gap-2"><span class="w-3 h-0.5 bg-blue-500 inline-block"></span> CM / DDAA Propias</div>
+      <div class="flex items-center gap-2"><span class="w-3 h-0.5 bg-sky-400 border-b border-dashed border-sky-200 inline-block"></span> Líneas de Fe (Crestas)</div>
+      <div class="flex items-center gap-2"><span class="text-sky-300 font-mono-tac font-bold text-[10px]">▲</span> Cotas Dominantes</div>
+      <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 border border-white inline-block"></span> Punto de Obs. / Tiro (Propio)</div>
+      <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-400 border border-white inline-block"></span> Punto de Obs. / Tiro (Enemigo)</div>
+      <div class="flex items-center gap-2"><span class="w-3 h-2 rounded-sm bg-rose-600/80 border border-rose-400 inline-block"></span> Zona de Muerte</div>
+      <div class="flex items-center gap-2"><span class="w-3 h-2 rounded-sm bg-teal-500/80 inline-block"></span> Abrigos / Desenfilada</div>
+      <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-yellow-200 border border-red-700 text-red-900 font-bold text-[8px] inline-flex items-center justify-center">1</span> Puntos Críticos (PC)</div>
+    </div>
+  </div>
+
+
+  <!-- DOCK FLOTANTE INFERIOR: PERFIL DE ELEVACIÓN DEM + LOS + CRESTA MILITAR -->
+  <div id="profileDock" class="hidden space-y-1.5">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-1.5">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span id="profileTitle" class="text-xs font-bold text-sky-400 truncate">⛰ PERFIL DEM · LOS</span>
+          <span id="profileLosBadge" class="text-[10px] font-mono-tac px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">LOS --</span>
+        </div>
+        <div id="profileMeta" class="text-[10.5px] font-mono-tac text-slate-400 truncate">Dist: -- | ΔH: -- | Pend. Máx: --%</div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <label class="flex items-center gap-1 text-[10px] font-mono-tac text-slate-400" title="Altura de observador o antena en punto A (m)">
+          <span>H-Obs:</span>
+          <input id="inProfileObsH" type="number" min="1" max="100" value="2" class="w-12 bg-obsidian-950 border border-slate-700 rounded px-1.5 py-0.5 text-[10.5px] text-white font-mono-tac" />
+          <span>m</span>
+        </label>
+        <button id="btnClearProfile" type="button" title="Limpiar corte del mapa" class="px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-[10.5px] font-semibold cursor-pointer">🗑</button>
+        <button id="btnCloseProfile" type="button" title="Cerrar panel" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold cursor-pointer">✕</button>
+      </div>
+    </div>
+    <div id="profileSvgBox" class="w-full overflow-x-auto"></div>
+    <div id="profileHoverReadout" class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono-tac text-slate-400">
+      <span>Mueve el cursor sobre el perfil para inspeccionar el mapa en vivo.</span>
+      <span class="flex items-center gap-2">
+        <span class="text-emerald-400">━ Visible</span>
+        <span class="text-rose-400">━ Bloqueado</span>
+        <span class="text-amber-300">▲ CT (Topog.)</span>
+        <span class="text-sky-300">◆ CM (Militar)</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- MODAL TABLA COMPARATIVA DE DDAA (ME 1-132) -->
+  <div id="modalCompareDDAA" class="hidden fixed inset-0 z-[4000] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-obsidian-900 border border-slate-700 rounded-2xl max-w-4xl w-full p-5 space-y-4 shadow-2xl max-h-[88vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-2.5">
+        <div>
+          <h3 class="text-sm font-bold text-indigo-300">TABLA COMPARATIVA DE DIRECCIONES DE APROXIMACIÓN (ME 1-132)</h3>
+          <p class="text-[11px] text-slate-400">Evaluación doctrinal automática de longitud, ancho libre, obstáculos, Puntos Críticos y cubiertas/abrigos.</p>
+        </div>
+        <button id="btnCloseCompareDDAA" type="button" class="text-slate-400 hover:text-white text-lg font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-obsidian-950 text-slate-400 border-b border-slate-800 text-[10.5px] uppercase tracking-wider">
+              <th class="p-2.5">DDAA</th>
+              <th class="p-2.5">Corredores</th>
+              <th class="p-2.5">Longitud Est.</th>
+              <th class="p-2.5">Ancho Mín / Máx</th>
+              <th class="p-2.5">Puntos Críticos Cercanos</th>
+              <th class="p-2.5">Cubiertas / Abrigos</th>
+              <th class="p-2.5">Evaluación</th>
+            </tr>
+          </thead>
+          <tbody id="compareDDAABody" class="divide-y divide-slate-800/80 font-mono-tac"></tbody>
+        </table>
+      </div>
+      <div id="compareDDAAConclusion" class="bg-indigo-500/10 border border-indigo-500/35 rounded-xl p-3 text-xs text-indigo-200 leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- NOTIFICACIONES -->
+  <div id="toastBox" class="fixed top-16 right-4 z-[6000] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- Scripts Modulares -->
+  <script src="js/config.js"></script>
+  <script src="js/terreno.js"></script>
+  <script src="js/ccmm.js"></script>
+  <script src="js/cmoc.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
