@@ -307,6 +307,7 @@ window.onload = function() {
   bindClick('btnLayerFog', () => toggleCcmmLayer('fog'));
   document.getElementById('chkShowHeatMap')?.addEventListener('change', (e) => { state.ccmmActiveLayers.heat = e.target.checked; document.getElementById('btnLayerHeat')?.classList.toggle('active', e.target.checked); renderThermalHeatMap(); });
   bindClick('btnCloseCcmmDrawer', closeCcmmDrawer);
+  bindClick('btnCloseCcmmVis', closeCcmmVis);
   bindClick('btnExportCCMMKMZ', exportCCMMKMZ);
   document.querySelectorAll('.ccmm-drawer-tab').forEach(b => b.addEventListener('click', () => openCcmmDrawer(b.dataset.ccmmTab)));
   bindClick('btnLayerWind', () => toggleCcmmLayer('wind'));

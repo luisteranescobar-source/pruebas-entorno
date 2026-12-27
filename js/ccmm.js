@@ -839,30 +839,25 @@ function toggleCcmmPlay() {
 }
 
 function openCcmmDrawer(tab) {
-  const dr = document.getElementById('ccmmDrawer');
-  const tl = document.getElementById('ccmmTimelineBar');
-  if (!state.sidebarCollapsed && typeof setSidebarCollapsed === 'function') {
-    state.ccmmDrawerCollapsedSidebar = true;
-    setSidebarCollapsed(true);
+  if (tab === 'vis') {
+    rebuildVisibilityTable();
+    document.getElementById('modalCcmmVis')?.classList.remove('hidden');
+    return;
   }
-  if (dr) dr.classList.remove('hidden');
-  if (tl) tl.classList.add('hidden');
-  ['ccmmTabVis', 'ccmmTabMatrix'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
-  if (tab === 'vis') { document.getElementById('ccmmTabVis')?.classList.remove('hidden'); rebuildVisibilityTable(); }
-  if (tab === 'matrix') { document.getElementById('ccmmTabMatrix')?.classList.remove('hidden'); renderCCMMMatrix(); }
-  document.querySelectorAll('.ccmm-drawer-tab').forEach(b => {
-    const active = b.dataset.ccmmTab === tab;
-    b.className = `ccmm-drawer-tab px-2.5 py-1 rounded text-xs font-semibold cursor-pointer ${active ? 'bg-sky-500/20 text-sky-300 border border-sky-500/45' : 'text-slate-400 hover:text-white border border-transparent'}`;
-  });
+  if (tab === 'matrix') {
+    renderCCMMMatrix();
+    document.getElementById('ccmmDrawer')?.classList.remove('hidden');
+    document.getElementById('ccmmTimelineBar')?.classList.add('hidden');
+  }
+}
+
+function closeCcmmVis() {
+  document.getElementById('modalCcmmVis')?.classList.add('hidden');
 }
 
 function closeCcmmDrawer() {
   document.getElementById('ccmmDrawer')?.classList.add('hidden');
   document.getElementById('ccmmTimelineBar')?.classList.remove('hidden');
-  if (state.ccmmDrawerCollapsedSidebar && typeof setSidebarCollapsed === 'function') {
-    state.ccmmDrawerCollapsedSidebar = false;
-    setSidebarCollapsed(false);
-  }
 }
 
 // =========================================================================

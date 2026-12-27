@@ -1290,3 +1290,52 @@ body.light-mode .ccmm-hour-card {
 #ccmmDrawerBody {
   padding: 14px 20px !important;
 }
+
+/* =========================================================================
+   V17.2: TABLA VISIBILIDAD (MODAL GLASS ~38%) + MATRIZ FLOTANTE INFERIOR DERECHA
+   ========================================================================= */
+#modalCcmmVisCard {
+  background: rgba(16, 18, 26, 0.38) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(170%) !important;
+  backdrop-filter: blur(22px) saturate(170%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+}
+body.light-mode #modalCcmmVisCard {
+  background: rgba(255, 255, 255, 0.42) !important;
+  border: 1px solid rgba(15, 23, 42, 0.18) !important;
+}
+
+/* Matriz Semáforo como tarjeta flotante pegada a la esquina inferior derecha */
+#appShell #ccmmDrawer {
+  position: fixed !important;
+  left: auto !important;
+  right: 12px !important;
+  bottom: 12px !important;
+  width: fit-content !important;
+  max-width: calc(100vw - 348px) !important;
+  max-height: 46vh !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  background: rgba(16, 18, 26, 0.38) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(170%) !important;
+  backdrop-filter: blur(22px) saturate(170%) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48) !important;
+  z-index: 1650 !important;
+}
+body.sidebar-is-collapsed #appShell #ccmmDrawer {
+  max-width: calc(100vw - 24px) !important;
+}
+@media (max-width: 767px) {
+  #appShell #ccmmDrawer {
+    max-width: calc(100vw - 20px) !important;
+    right: 10px !important;
+  }
+}
+body.light-mode #appShell #ccmmDrawer {
+  background: rgba(255, 255, 255, 0.42) !important;
+  border: 1px solid rgba(15, 23, 42, 0.18) !important;
+  color: #0f172a !important;
+}
+#appShell #ccmmDrawerBody {
+  padding: 10px 14px !important;
+}

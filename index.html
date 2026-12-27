@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/styles.css?v=17.1" />
+  <link rel="stylesheet" href="css/styles.css?v=17.2" />
 </head>
 <body>
 
@@ -848,52 +848,34 @@
           </div>
         </div>
 
-        <!-- DRAWER INFERIOR RETRÁCTIL (TABLA DE VISIBILIDAD CENTRADA + MATRIZ SEMÁFORO) -->
+        <!-- TARJETA FLOTANTE INFERIOR DERECHA: MATRIZ SEMÁFORO ME 1-132 -->
         <div id="ccmmDrawer" class="acrylic-panel hidden">
-          <div class="flex items-center justify-between px-4 py-1.5 border-b border-slate-800 shrink-0">
-            <div class="flex items-center gap-1.5">
-              <button type="button" data-ccmm-tab="vis" class="ccmm-drawer-tab px-2.5 py-1 rounded text-xs font-semibold cursor-pointer">📊 Tabla de Visibilidad 24h</button>
-              <button type="button" data-ccmm-tab="matrix" class="ccmm-drawer-tab px-2.5 py-1 rounded text-xs font-semibold cursor-pointer">🚦 Matriz Semáforo ME 1-132</button>
+          <div class="flex items-center justify-between gap-3 px-3.5 py-2 border-b border-slate-700/60 shrink-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-xs font-bold text-white whitespace-nowrap">🚦 Matriz Semáforo ME 1-132</span>
+              <span class="hidden sm:inline font-mono-tac text-[10px] text-slate-300 truncate">(Verde: Favorable · Amarillo: Marginal · Rojo: Desfavorable)</span>
             </div>
-            <button id="btnCloseCcmmDrawer" type="button" title="Cerrar panel inferior" class="px-2 py-0.5 rounded text-slate-300 hover:text-white text-xs font-bold cursor-pointer">✕</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btnOpenCcmmDashboard" type="button" class="px-2.5 py-1 rounded bg-sky-500/25 hover:bg-sky-500/35 border border-sky-400/60 text-sky-200 text-[11px] font-bold cursor-pointer">✦ Más detalles</button>
+              <button id="btnCopyCcmmReport" type="button" class="px-2 py-1 rounded text-[11px] font-semibold cursor-pointer" title="Copiar redacción doctrinal">📋 Copiar</button>
+              <button id="btnCloseCcmmDrawer" type="button" title="Cerrar Matriz Semáforo" class="px-2 py-0.5 rounded text-slate-300 hover:text-white text-xs font-bold cursor-pointer">✕</button>
+            </div>
           </div>
 
           <div id="ccmmDrawerBody">
-            <!-- TAB 1: TABLA DE VISIBILIDAD 24H CENTRADA Y ALINEADA -->
-            <div id="ccmmTabVis" class="space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2 max-w-[1000px] mx-auto">
-                <div id="visHoverInfo" class="text-[11px] font-mono-tac text-sky-300">
-                  Pasa el cursor sobre cualquier bloque horario (0000–2300) para ver el motivo exacto de la visibilidad.
-                </div>
-                <div class="flex gap-1.5">
-                  <button id="btnExportVisPNG" type="button" class="px-2.5 py-1 rounded text-xs font-semibold cursor-pointer">⬇ PNG</button>
-                  <button id="btnExportVisSVG" type="button" class="px-2.5 py-1 rounded text-xs font-semibold cursor-pointer">⬇ SVG</button>
-                </div>
-              </div>
-              <div id="visTableContainer" class="w-full overflow-x-auto flex justify-center bg-obsidian-950/60 border border-slate-800 rounded-lg p-2.5"></div>
-            </div>
-
-            <!-- TAB 2: MATRIZ SEMÁFORO + BOTÓN MÁS DETALLES (DASHBOARD) -->
-            <div id="ccmmTabMatrix" class="hidden space-y-2.5 max-w-[1040px] mx-auto">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-bold text-white">Matriz Semáforo ME 1-132 <span class="font-mono-tac font-normal text-slate-400 text-[10.5px]">(Verde: Favorable · Amarillo: Marginal · Rojo: Desfavorable)</span></span>
-                <div class="flex items-center gap-1.5">
-                  <button id="btnOpenCcmmDashboard" type="button" class="px-3 py-1 rounded bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/60 text-sky-200 text-xs font-bold cursor-pointer">✦ Más detalles (Dashboard)</button>
-                  <button id="btnCopyCcmmReport" type="button" class="px-2.5 py-1 rounded text-xs font-semibold cursor-pointer">📋 Copiar Redacción</button>
-                </div>
-              </div>
-              <div id="ccmmReportBox" class="hidden bg-obsidian-950 border border-slate-700/80 rounded-lg p-2.5 text-xs text-slate-200 leading-relaxed whitespace-pre-line"></div>
+            <div id="ccmmTabMatrix" class="space-y-2">
+              <div id="ccmmReportBox" class="hidden bg-obsidian-950/70 border border-slate-700/80 rounded-lg p-2.5 text-xs text-slate-200 leading-relaxed whitespace-pre-line"></div>
               <div class="overflow-x-auto">
                 <table class="w-full text-xs text-left border-collapse">
                   <thead>
-                    <tr class="bg-obsidian-950 text-slate-400 border-b border-slate-800 text-[10.5px] uppercase tracking-wider">
+                    <tr class="bg-obsidian-950/60 text-slate-300 border-b border-slate-700/70 text-[10px] uppercase tracking-wider">
                       <th class="p-2">Factor Evaluado</th>
                       <th class="p-2">Estado</th>
                       <th class="p-2">Valor Actual</th>
                       <th class="p-2">Efecto Táctico Doctrinal</th>
                     </tr>
                   </thead>
-                  <tbody id="ccmmMatrixBody" class="divide-y divide-slate-800/70"></tbody>
+                  <tbody id="ccmmMatrixBody" class="divide-y divide-slate-800/60"></tbody>
                 </table>
               </div>
             </div>
@@ -1292,6 +1274,27 @@
   </div>
 
 
+
+  <!-- MODAL FLOTANTE CENTRADO: TABLA DE VISIBILIDAD 24H (ESTILO GLASS) -->
+  <div id="modalCcmmVis" class="hidden fixed inset-0 z-[4400] bg-black/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div id="modalCcmmVisCard" class="acrylic-panel rounded-xl max-w-5xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-slate-700/60 shrink-0">
+        <div class="min-w-0">
+          <h3 class="text-xs sm:text-sm font-extrabold text-sky-300 tracking-wide">📊 TABLA DE VISIBILIDAD 24H — DÍA "D" (ME 1-132)</h3>
+          <div id="visHoverInfo" class="text-[10.5px] font-mono-tac text-slate-300 truncate">Pasa el cursor sobre cualquier bloque horario (0000–2300) para ver el motivo exacto.</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnExportVisPNG" type="button" class="px-2.5 py-1 rounded text-xs font-semibold cursor-pointer">⬇ PNG</button>
+          <button id="btnExportVisSVG" type="button" class="px-2.5 py-1 rounded text-xs font-semibold cursor-pointer">⬇ SVG</button>
+          <button id="btnCloseCcmmVis" type="button" title="Cerrar Tabla de Visibilidad" class="px-2.5 py-1 rounded text-slate-300 hover:text-white text-sm font-bold cursor-pointer">✕</button>
+        </div>
+      </div>
+      <div class="p-3 sm:p-4 overflow-y-auto flex justify-center">
+        <div id="visTableContainer" class="w-full overflow-x-auto flex justify-center"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL DASHBOARD DETALLADO CCMM (ME 1-132) + EXPORTACIÓN HTML INTERACTIVO Y PNG -->
   <div id="modalCcmmDashboard" class="hidden fixed inset-0 z-[4500] bg-black/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
     <div class="bg-obsidian-900 border border-slate-700 rounded-xl max-w-6xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
@@ -1314,11 +1317,11 @@
   <div id="toastBox" class="fixed top-16 right-4 z-[6000] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
     <!-- Scripts Modulares -->
-  <script src="js/config.js?v=17.1"></script>
-  <script src="js/terreno.js?v=17.1"></script>
-  <script src="js/ccmm.js?v=17.1"></script>
-  <script src="js/cmoc.js?v=17.1"></script>
-  <script src="js/export.js?v=17.1"></script>
-  <script src="js/app.js?v=17.1"></script>
+  <script src="js/config.js?v=17.2"></script>
+  <script src="js/terreno.js?v=17.2"></script>
+  <script src="js/ccmm.js?v=17.2"></script>
+  <script src="js/cmoc.js?v=17.2"></script>
+  <script src="js/export.js?v=17.2"></script>
+  <script src="js/app.js?v=17.2"></script>
 </body>
 </html>
